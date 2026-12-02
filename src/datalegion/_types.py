@@ -345,8 +345,11 @@ class CompanyDomain(_Base):
 
 
 class CompanyLocation(_Base):
-    """A company office. ``primary`` marks the primary location (at most one, always current);
-    ``current`` is whether the office is still operating."""
+    """A company office.
+
+    ``primary`` marks the primary location (at most one, always current); ``current`` is whether the office is still
+    operating.
+    """
 
     street_address: str | None = None
     address_line_2: str | None = None

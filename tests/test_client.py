@@ -1169,7 +1169,7 @@ class TestSearchInputsCountAndCredits:
         assert bodies[3] == {"query": "SELECT * FROM companies"}
 
     def test_the_client_keeps_no_generated_query(self):
-        """The API returns no generated_query (removed 2026-11), so the client keeps none."""
+        """The API returns no generated_query, so the client keeps none."""
         with _mock_client(lambda _r: httpx.Response(200, json={"matches": [], "total": 0})) as c:
             c.person.search(filters={"state_code": "TX"})
             assert not hasattr(c, "generated_query")
