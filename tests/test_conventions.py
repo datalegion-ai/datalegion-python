@@ -1,8 +1,8 @@
-"""The fleet's test conventions, from the vendored copy of datalegion-shared's module.
+"""The fleet's test conventions, from the vendored conventions module.
 
-Every test can fail, no test swallows an exception, and no two tests share a body. This repo
-doesn't depend on datalegion-shared, so ``_conventions.py`` is a byte-identical copy under a
-header naming the release it came from. Both read the git index, so the sdist leaves them out.
+Every test can fail, no test swallows an exception, and no two tests share a body.
+``_conventions.py`` is a byte-identical copy under a header naming the release it came from.
+Both read the git index, so the sdist leaves them out.
 """
 
 import tomllib
