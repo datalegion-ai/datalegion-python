@@ -27,7 +27,7 @@ def test_no_two_tests_share_a_body() -> None:
 
 def test_the_vendored_copy_names_its_release() -> None:
     header = Path(conventions.__file__).read_text().splitlines()[0]
-    assert header.startswith("# Vendored from datalegion-shared v")
+    assert header.startswith("# Vendored from the shared test conventions, v")
 
 
 def test_uv_resolves_no_release_under_a_day_old():
