@@ -79,7 +79,7 @@ line-length = 100
 extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
-select = ["E", "F", "B", "I", "UP", "RUF", "W291"]
+select = ["E", "F", "B", "I", "UP", "RUF", "W291", "ERA"]
 ignore = ["E501", "D202", "RUF067"]
 
 [tool.ruff.lint.isort]
