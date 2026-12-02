@@ -1234,7 +1234,8 @@ class DataLegion:
         base_url: The API base URL. Defaults to ``https://api.datalegion.ai``.
         timeout: Seconds before a request times out. Defaults to 60.
         sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample records, no credits.
-        httpx_client: A client to send requests with, instead of one the SDK creates and closes.
+        httpx_client: A client to send requests with, instead of one the SDK creates and closes. The SDK still
+            sends to ``base_url`` with its key; the client's own timeout applies instead of ``timeout``.
 
     Raises:
         AuthenticationError: No API key was given or set.
@@ -1242,7 +1243,9 @@ class DataLegion:
     Every API call raises a :class:`DataLegionError` subclass for an error response: ``BadRequestError`` (400),
     ``AuthenticationError`` (401), ``InsufficientCreditsError`` (402), ``PermissionDeniedError`` (403),
     ``NotFoundError`` (404, no match), ``RequestTimeoutError`` (408), ``ValidationError`` (422),
-    ``RateLimitError`` (429), ``ServerError`` (5xx) and ``APIError`` (any other status).
+    ``RateLimitError`` (429), ``ServerError`` (5xx) and ``APIError`` (any other status). A request that
+    times out or cannot connect raises httpx's own exception (``httpx.TimeoutException``,
+    ``httpx.TransportError``) unchanged.
     """
 
     person: _PersonResource
@@ -1395,7 +1398,8 @@ class AsyncDataLegion:
         base_url: The API base URL. Defaults to ``https://api.datalegion.ai``.
         timeout: Seconds before a request times out. Defaults to 60.
         sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample records, no credits.
-        httpx_client: A client to send requests with, instead of one the SDK creates and closes.
+        httpx_client: A client to send requests with, instead of one the SDK creates and closes. The SDK still
+            sends to ``base_url`` with its key; the client's own timeout applies instead of ``timeout``.
 
     Raises:
         AuthenticationError: No API key was given or set.
@@ -1403,7 +1407,9 @@ class AsyncDataLegion:
     Every API call raises a :class:`DataLegionError` subclass for an error response: ``BadRequestError`` (400),
     ``AuthenticationError`` (401), ``InsufficientCreditsError`` (402), ``PermissionDeniedError`` (403),
     ``NotFoundError`` (404, no match), ``RequestTimeoutError`` (408), ``ValidationError`` (422),
-    ``RateLimitError`` (429), ``ServerError`` (5xx) and ``APIError`` (any other status).
+    ``RateLimitError`` (429), ``ServerError`` (5xx) and ``APIError`` (any other status). A request that
+    times out or cannot connect raises httpx's own exception (``httpx.TimeoutException``,
+    ``httpx.TransportError``) unchanged.
     """
 
     person: _AsyncPersonResource
