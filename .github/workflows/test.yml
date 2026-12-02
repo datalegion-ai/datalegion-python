@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
           version: "0.13.x"
           enable-cache: true
@@ -68,8 +68,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-    # Without this uv takes the interpreter from .python-version (the 3.11 floor), and
-    # every leg ran the floor while its name said otherwise (seen on main, 2026-09-25).
+    # Without this uv takes .python-version (the 3.11 floor) on every leg, whatever its name says.
     env:
       UV_PYTHON: ${{ matrix.python-version }}
     strategy:
@@ -85,7 +84,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
           version: "0.13.x"
           enable-cache: true

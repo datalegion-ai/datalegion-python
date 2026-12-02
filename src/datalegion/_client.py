@@ -43,8 +43,7 @@ try:
 except PackageNotFoundError:  # running from a source tree without an install
     _SDK_VERSION = "unknown"
 
-# Identifies SDK traffic to the API (its request log classifies
-# datalegion-python/* as the Python SDK, not generic python-httpx).
+# Identifies SDK traffic to the API, apart from generic python-httpx.
 USER_AGENT = f"datalegion-python/{_SDK_VERSION}"
 
 DEFAULT_BASE_URL = "https://api.datalegion.ai"
@@ -124,19 +123,13 @@ def _first_match(data: dict[str, Any], subject: str) -> dict[str, Any]:
 
 
 def _safe_int(value: str | None) -> int | None:
-    """Parse an int-valued header, returning None for missing or non-numeric
-    values (e.g. ``"unlimited"`` on unlimited contracts)."""
+    """Parse an int-valued header; None when missing or non-numeric (``"unlimited"`` on unlimited contracts)."""
     if value is None:
         return None
     try:
         return int(value)
     except ValueError:
         return None
-
-
-# ---------------------------------------------------------------------------
-# Resource namespaces
-# ---------------------------------------------------------------------------
 
 
 class _PersonResource:
@@ -1235,6 +1228,21 @@ class DataLegion:
         client = DataLegion(api_key="legion_...")
         person = client.person.enrich(email="john@example.com")
         print(person.full_name)
+
+    Args:
+        api_key: Your API key. Defaults to the ``DATALEGION_API_KEY`` environment variable.
+        base_url: The API base URL. Defaults to ``https://api.datalegion.ai``.
+        timeout: Seconds before a request times out. Defaults to 60.
+        sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample records, no credits.
+        httpx_client: A client to send requests with, instead of one the SDK creates and closes.
+
+    Raises:
+        AuthenticationError: No API key was given or set.
+
+    Every API call raises a :class:`DataLegionError` subclass for an error response: ``BadRequestError`` (400),
+    ``AuthenticationError`` (401), ``InsufficientCreditsError`` (402), ``PermissionDeniedError`` (403),
+    ``NotFoundError`` (404, no match), ``RequestTimeoutError`` (408), ``ValidationError`` (422),
+    ``RateLimitError`` (429), ``ServerError`` (5xx) and ``APIError`` (any other status).
     """
 
     person: _PersonResource
@@ -1288,7 +1296,6 @@ class DataLegion:
         self.total_count_status: str | None = None
         self.search_warning: str | None = None
 
-        # Resource namespaces
         self.person = _PersonResource(self)
         self.company = _CompanyResource(self)
         self.utility = _UtilityResource(self)
@@ -1382,6 +1389,21 @@ class AsyncDataLegion:
         client = AsyncDataLegion(api_key="legion_...")
         person = await client.person.enrich(email="john@example.com")
         print(person.full_name)
+
+    Args:
+        api_key: Your API key. Defaults to the ``DATALEGION_API_KEY`` environment variable.
+        base_url: The API base URL. Defaults to ``https://api.datalegion.ai``.
+        timeout: Seconds before a request times out. Defaults to 60.
+        sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample records, no credits.
+        httpx_client: A client to send requests with, instead of one the SDK creates and closes.
+
+    Raises:
+        AuthenticationError: No API key was given or set.
+
+    Every API call raises a :class:`DataLegionError` subclass for an error response: ``BadRequestError`` (400),
+    ``AuthenticationError`` (401), ``InsufficientCreditsError`` (402), ``PermissionDeniedError`` (403),
+    ``NotFoundError`` (404, no match), ``RequestTimeoutError`` (408), ``ValidationError`` (422),
+    ``RateLimitError`` (429), ``ServerError`` (5xx) and ``APIError`` (any other status).
     """
 
     person: _AsyncPersonResource
@@ -1435,7 +1457,6 @@ class AsyncDataLegion:
         self.total_count_status: str | None = None
         self.search_warning: str | None = None
 
-        # Resource namespaces
         self.person = _AsyncPersonResource(self)
         self.company = _AsyncCompanyResource(self)
         self.utility = _AsyncUtilityResource(self)

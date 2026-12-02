@@ -62,7 +62,7 @@ exclude = ["tests/test_ci.py", "tests/test_conventions.py", "tests/_conventions.
 [dependency-groups]
 dev = [
     "ruff>=0.15.18",
-    # mdformat-gfm formats tables itself since mdformat-tables moved into it.
+    # mdformat-gfm formats tables itself; no mdformat-tables.
     "mdformat>=1.0.0",
     "mdformat-gfm>=1.0.0",
     "pytest>=9.1.1",
@@ -75,11 +75,7 @@ dev = [
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-# ruff 0.16 formats Python code blocks inside Markdown by default, and mdformat
-# already owns Markdown here. CI is unaffected (scripts/lint.py scopes ruff to
-# src/ tests/ scripts/), but a bare `ruff format .` at the root rewrites README.md,
-# collapsing the aligned trailing comments in the attribute examples onto single
-# spaces. Guard against that so the two formatters can't disagree.
+# mdformat owns Markdown; ruff would reformat README.md's code blocks and collapse their aligned comments.
 extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
