@@ -49,8 +49,9 @@ USER_AGENT = f"datalegion-python/{_SDK_VERSION}"
 DEFAULT_BASE_URL = "https://api.datalegion.ai"
 DEFAULT_TIMEOUT = 60.0
 
-# Endpoints the API mirrors under /sandbox/: sample records (Jane Sandbox, Sandbox Corp), no credits.
-# Everything else (utilities, reports, health, dynamic bulk) has no sandbox; utilities are free anyway.
+# Endpoints the API mirrors under /sandbox/: sample records (Jane Sandbox, Sandbox
+# Corp), no credits. Everything else (utilities, reports, health, dynamic bulk)
+# has no sandbox; utilities are free anyway.
 SANDBOX_PATHS = frozenset(
     f"/{entity}/{op}"
     for entity in ("person", "company")
@@ -123,7 +124,7 @@ def _first_match(data: dict[str, Any], subject: str) -> dict[str, Any]:
 
 
 def _safe_int(value: str | None) -> int | None:
-    """Parse an int-valued header; None when missing or non-numeric (``"unlimited"`` on unlimited contracts)."""
+    """Parse an int-valued header; None when missing or non-numeric (``"unlimited"`` contracts)."""
     if value is None:
         return None
     try:
@@ -275,13 +276,13 @@ class _PersonResource:
     ) -> PersonMatchesResponse:
         """Search for people: send exactly one of ``filters``, ``sql`` or ``es_query``.
 
-        ``filters`` uses the record's own field names (``job_title``, ``state_code``): a value or a list (any of
-        them), ``{"gte": .., "lte": ..}`` for a range, ``{"exists": True}``; every field given must hold,
-        ``{"and" | "or" | "not": ...}`` groups combine sets, and ``keywords`` takes a Boolean search string. ``sql`` is
-        a ``SELECT * FROM people WHERE ...`` statement and ``es_query`` an Elasticsearch-style query object.
-        ``query``, the older form of ``sql`` / ``es_query``, still works. For deep paging send the previous page's
-        ``next_cursor`` as ``cursor`` (without ``offset``); the last page has no ``next_cursor``.
-        """
+        ``filters`` uses the record's own field names (``job_title``, ``state_code``): a value or a
+        list (any of them), ``{"gte": .., "lte": ..}`` for a range, ``{"exists": True}``; every
+        field given must hold, ``{"and" | "or" | "not": ...}`` groups combine sets, and ``keywords``
+        takes a Boolean search string. ``sql`` is a ``SELECT * FROM people WHERE ...`` statement and
+        ``es_query`` an Elasticsearch-style query object. ``query``, the older form of ``sql`` /
+        ``es_query``, still works. For deep paging send the previous page's ``next_cursor`` as
+        ``cursor`` (without ``offset``); the last page has no ``next_cursor``."""
         body = _strip_none(
             {
                 "filters": filters,
@@ -309,10 +310,10 @@ class _PersonResource:
     ) -> CountResponse:
         """Count the people a search would match, without returning records. Free.
 
-        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total`` is rounded (to
-        the nearest 10 under 100, else to two significant figures); ``total_status`` is ``"about"``, ``"at_least"``
-        (counting ran out of time: a lower bound) or ``"under"`` (fewer than 10, possibly none).
-        """
+        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total``
+        is rounded (to the nearest 10 under 100, else to two significant figures); ``total_status``
+        is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound) or ``"under"``
+        (fewer than 10, possibly none)."""
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(self._client._post("/person/search/count", body))
 
@@ -330,9 +331,9 @@ class _PersonResource:
     ) -> PersonMatchesResponse:
         """Discover people using a natural language query.
 
-        For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without ``offset``) with the
-        same ``query``: it reruns the same search, past 10,000 results too. The last page has no ``next_cursor``.
-        """
+        For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
+        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too. The
+        last page has no ``next_cursor``."""
         body = _strip_none(
             {
                 "query": query,
@@ -453,13 +454,13 @@ class _CompanyResource:
     ) -> CompanyMatchesResponse:
         """Search for companies: send exactly one of ``filters``, ``sql`` or ``es_query``.
 
-        ``filters`` uses the record's own field names (``industry``, ``locations.city``): a value or a list (any of
-        them), ``{"gte": .., "lte": ..}`` for a range, ``{"exists": True}``; every field given must hold,
-        ``{"and" | "or" | "not": ...}`` groups combine sets, and ``keywords`` takes a Boolean search string. ``sql`` is
-        a ``SELECT * FROM companies WHERE ...`` statement and ``es_query`` an Elasticsearch-style query object.
-        ``query``, the older form of ``sql`` / ``es_query``, still works. For deep paging send the previous page's
-        ``next_cursor`` as ``cursor`` (without ``offset``); the last page has no ``next_cursor``.
-        """
+        ``filters`` uses the record's own field names (``industry``, ``locations.city``): a value or
+        a list (any of them), ``{"gte": .., "lte": ..}`` for a range, ``{"exists": True}``; every
+        field given must hold, ``{"and" | "or" | "not": ...}`` groups combine sets, and ``keywords``
+        takes a Boolean search string. ``sql`` is a ``SELECT * FROM companies WHERE ...`` statement
+        and ``es_query`` an Elasticsearch-style query object. ``query``, the older form of ``sql`` /
+        ``es_query``, still works. For deep paging send the previous page's ``next_cursor`` as
+        ``cursor`` (without ``offset``); the last page has no ``next_cursor``."""
         body = _strip_none(
             {
                 "filters": filters,
@@ -487,10 +488,10 @@ class _CompanyResource:
     ) -> CountResponse:
         """Count the companies a search would match, without returning records. Free.
 
-        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total`` is rounded (to
-        the nearest 10 under 100, else to two significant figures); ``total_status`` is ``"about"``, ``"at_least"``
-        (counting ran out of time: a lower bound) or ``"under"`` (fewer than 10, possibly none).
-        """
+        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total``
+        is rounded (to the nearest 10 under 100, else to two significant figures); ``total_status``
+        is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound) or ``"under"``
+        (fewer than 10, possibly none)."""
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(self._client._post("/company/search/count", body))
 
@@ -508,9 +509,9 @@ class _CompanyResource:
     ) -> CompanyMatchesResponse:
         """Discover companies using a natural language query.
 
-        For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without ``offset``) with the
-        same ``query``: it reruns the same search, past 10,000 results too. The last page has no ``next_cursor``.
-        """
+        For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
+        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too. The
+        last page has no ``next_cursor``."""
         body = _strip_none(
             {
                 "query": query,
@@ -657,9 +658,7 @@ class _UtilityResource:
         )
 
 
-# ---------------------------------------------------------------------------
 # Async resource namespaces
-# ---------------------------------------------------------------------------
 
 
 class _AsyncPersonResource:
@@ -807,13 +806,13 @@ class _AsyncPersonResource:
     ) -> PersonMatchesResponse:
         """Search for people: send exactly one of ``filters``, ``sql`` or ``es_query``.
 
-        ``filters`` uses the record's own field names (``job_title``, ``state_code``): a value or a list (any of
-        them), ``{"gte": .., "lte": ..}`` for a range, ``{"exists": True}``; every field given must hold,
-        ``{"and" | "or" | "not": ...}`` groups combine sets, and ``keywords`` takes a Boolean search string. ``sql`` is
-        a ``SELECT * FROM people WHERE ...`` statement and ``es_query`` an Elasticsearch-style query object.
-        ``query``, the older form of ``sql`` / ``es_query``, still works. For deep paging send the previous page's
-        ``next_cursor`` as ``cursor`` (without ``offset``); the last page has no ``next_cursor``.
-        """
+        ``filters`` uses the record's own field names (``job_title``, ``state_code``): a value or a
+        list (any of them), ``{"gte": .., "lte": ..}`` for a range, ``{"exists": True}``; every
+        field given must hold, ``{"and" | "or" | "not": ...}`` groups combine sets, and ``keywords``
+        takes a Boolean search string. ``sql`` is a ``SELECT * FROM people WHERE ...`` statement and
+        ``es_query`` an Elasticsearch-style query object. ``query``, the older form of ``sql`` /
+        ``es_query``, still works. For deep paging send the previous page's ``next_cursor`` as
+        ``cursor`` (without ``offset``); the last page has no ``next_cursor``."""
         body = _strip_none(
             {
                 "filters": filters,
@@ -841,10 +840,10 @@ class _AsyncPersonResource:
     ) -> CountResponse:
         """Count the people a search would match, without returning records. Free.
 
-        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total`` is rounded (to
-        the nearest 10 under 100, else to two significant figures); ``total_status`` is ``"about"``, ``"at_least"``
-        (counting ran out of time: a lower bound) or ``"under"`` (fewer than 10, possibly none).
-        """
+        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total``
+        is rounded (to the nearest 10 under 100, else to two significant figures); ``total_status``
+        is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound) or ``"under"``
+        (fewer than 10, possibly none)."""
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(await self._client._post("/person/search/count", body))
 
@@ -862,9 +861,9 @@ class _AsyncPersonResource:
     ) -> PersonMatchesResponse:
         """Discover people using a natural language query.
 
-        For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without ``offset``) with the
-        same ``query``: it reruns the same search, past 10,000 results too. The last page has no ``next_cursor``.
-        """
+        For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
+        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too. The
+        last page has no ``next_cursor``."""
         body = _strip_none(
             {
                 "query": query,
@@ -985,13 +984,13 @@ class _AsyncCompanyResource:
     ) -> CompanyMatchesResponse:
         """Search for companies: send exactly one of ``filters``, ``sql`` or ``es_query``.
 
-        ``filters`` uses the record's own field names (``industry``, ``locations.city``): a value or a list (any of
-        them), ``{"gte": .., "lte": ..}`` for a range, ``{"exists": True}``; every field given must hold,
-        ``{"and" | "or" | "not": ...}`` groups combine sets, and ``keywords`` takes a Boolean search string. ``sql`` is
-        a ``SELECT * FROM companies WHERE ...`` statement and ``es_query`` an Elasticsearch-style query object.
-        ``query``, the older form of ``sql`` / ``es_query``, still works. For deep paging send the previous page's
-        ``next_cursor`` as ``cursor`` (without ``offset``); the last page has no ``next_cursor``.
-        """
+        ``filters`` uses the record's own field names (``industry``, ``locations.city``): a value or
+        a list (any of them), ``{"gte": .., "lte": ..}`` for a range, ``{"exists": True}``; every
+        field given must hold, ``{"and" | "or" | "not": ...}`` groups combine sets, and ``keywords``
+        takes a Boolean search string. ``sql`` is a ``SELECT * FROM companies WHERE ...`` statement
+        and ``es_query`` an Elasticsearch-style query object. ``query``, the older form of ``sql`` /
+        ``es_query``, still works. For deep paging send the previous page's ``next_cursor`` as
+        ``cursor`` (without ``offset``); the last page has no ``next_cursor``."""
         body = _strip_none(
             {
                 "filters": filters,
@@ -1019,10 +1018,10 @@ class _AsyncCompanyResource:
     ) -> CountResponse:
         """Count the companies a search would match, without returning records. Free.
 
-        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total`` is rounded (to
-        the nearest 10 under 100, else to two significant figures); ``total_status`` is ``"about"``, ``"at_least"``
-        (counting ran out of time: a lower bound) or ``"under"`` (fewer than 10, possibly none).
-        """
+        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total``
+        is rounded (to the nearest 10 under 100, else to two significant figures); ``total_status``
+        is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound) or ``"under"``
+        (fewer than 10, possibly none)."""
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(await self._client._post("/company/search/count", body))
 
@@ -1040,9 +1039,9 @@ class _AsyncCompanyResource:
     ) -> CompanyMatchesResponse:
         """Discover companies using a natural language query.
 
-        For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without ``offset``) with the
-        same ``query``: it reruns the same search, past 10,000 results too. The last page has no ``next_cursor``.
-        """
+        For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
+        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too. The
+        last page has no ``next_cursor``."""
         body = _strip_none(
             {
                 "query": query,
@@ -1191,9 +1190,7 @@ class _AsyncUtilityResource:
         )
 
 
-# ---------------------------------------------------------------------------
 # Sync client
-# ---------------------------------------------------------------------------
 
 
 class _CreditsResource:
@@ -1233,19 +1230,21 @@ class DataLegion:
         api_key: Your API key. Defaults to the ``DATALEGION_API_KEY`` environment variable.
         base_url: The API base URL. Defaults to ``https://api.datalegion.ai``.
         timeout: Seconds before a request times out. Defaults to 60.
-        sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample records, no credits.
-        httpx_client: A client to send requests with, instead of one the SDK creates and closes. The SDK still
-            sends to ``base_url`` with its key; the client's own timeout applies instead of ``timeout``.
+        sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample
+            records, no credits.
+        httpx_client: A client to send requests with, instead of one the SDK creates and closes.
+            The SDK still sends to ``base_url`` with its key; the client's own timeout applies
+            instead of ``timeout``.
 
     Raises:
         AuthenticationError: No API key was given or set.
 
-    Every API call raises a :class:`DataLegionError` subclass for an error response: ``BadRequestError`` (400),
-    ``AuthenticationError`` (401), ``InsufficientCreditsError`` (402), ``PermissionDeniedError`` (403),
-    ``NotFoundError`` (404, no match), ``RequestTimeoutError`` (408), ``ValidationError`` (422),
-    ``RateLimitError`` (429), ``ServerError`` (5xx) and ``APIError`` (any other status). A request that
-    times out or cannot connect raises httpx's own exception (``httpx.TimeoutException``,
-    ``httpx.TransportError``) unchanged.
+    Every API call raises a :class:`DataLegionError` subclass for an error response:
+    ``BadRequestError`` (400), ``AuthenticationError`` (401), ``InsufficientCreditsError`` (402),
+    ``PermissionDeniedError`` (403), ``NotFoundError`` (404, no match), ``RequestTimeoutError``
+    (408), ``ValidationError`` (422), ``RateLimitError`` (429), ``ServerError`` (5xx) and
+    ``APIError`` (any other status). A request that times out or cannot connect raises httpx's
+    own exception (``httpx.TimeoutException``, ``httpx.TransportError``) unchanged.
     """
 
     person: _PersonResource
@@ -1271,7 +1270,8 @@ class DataLegion:
             )
         self._base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
         self._timeout = timeout or DEFAULT_TIMEOUT
-        # Sandbox mode: Enrichment, Bulk Enrichment, Search and Discover return sample records, free.
+        # Sandbox mode: Enrichment, Bulk Enrichment, Search and
+        # Discover return sample records, free.
         self._sandbox = sandbox
 
         if httpx_client is not None:
@@ -1323,11 +1323,11 @@ class DataLegion:
         self.rate_limit_policy = response.headers.get("RateLimit-Policy")
         self.retry_after = _safe_int(response.headers.get("Retry-After"))
         self.correlation_id = response.headers.get("Correlation-ID")
-        # search/discover only: "exact" | "estimate" | "page" — how `total` was
-        # derived. `estimate` means the count ran out of time: a lower bound.
+        # search/discover only: "exact" | "estimate" | "page" — how `total` was derived. `estimate`
+        # means the count ran out of time: a lower bound.
         self.total_count_status = response.headers.get("Total-Count-Status")
-        # search/discover only: why a filter was flagged (for example an industry
-        # name no stored value matches) and what to change. None when absent.
+        # search/discover only: why a filter was flagged (for example an industry name no stored
+        # value matches) and what to change. None when absent.
         self.search_warning = response.headers.get("Search-Warning")
 
     def _post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -1377,9 +1377,7 @@ class DataLegion:
         self.close()
 
 
-# ---------------------------------------------------------------------------
 # Async client
-# ---------------------------------------------------------------------------
 
 
 class AsyncDataLegion:
@@ -1397,19 +1395,21 @@ class AsyncDataLegion:
         api_key: Your API key. Defaults to the ``DATALEGION_API_KEY`` environment variable.
         base_url: The API base URL. Defaults to ``https://api.datalegion.ai``.
         timeout: Seconds before a request times out. Defaults to 60.
-        sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample records, no credits.
-        httpx_client: A client to send requests with, instead of one the SDK creates and closes. The SDK still
-            sends to ``base_url`` with its key; the client's own timeout applies instead of ``timeout``.
+        sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample
+            records, no credits.
+        httpx_client: A client to send requests with, instead of one the SDK creates and closes.
+            The SDK still sends to ``base_url`` with its key; the client's own timeout applies
+            instead of ``timeout``.
 
     Raises:
         AuthenticationError: No API key was given or set.
 
-    Every API call raises a :class:`DataLegionError` subclass for an error response: ``BadRequestError`` (400),
-    ``AuthenticationError`` (401), ``InsufficientCreditsError`` (402), ``PermissionDeniedError`` (403),
-    ``NotFoundError`` (404, no match), ``RequestTimeoutError`` (408), ``ValidationError`` (422),
-    ``RateLimitError`` (429), ``ServerError`` (5xx) and ``APIError`` (any other status). A request that
-    times out or cannot connect raises httpx's own exception (``httpx.TimeoutException``,
-    ``httpx.TransportError``) unchanged.
+    Every API call raises a :class:`DataLegionError` subclass for an error response:
+    ``BadRequestError`` (400), ``AuthenticationError`` (401), ``InsufficientCreditsError`` (402),
+    ``PermissionDeniedError`` (403), ``NotFoundError`` (404, no match), ``RequestTimeoutError``
+    (408), ``ValidationError`` (422), ``RateLimitError`` (429), ``ServerError`` (5xx) and
+    ``APIError`` (any other status). A request that times out or cannot connect raises httpx's
+    own exception (``httpx.TimeoutException``, ``httpx.TransportError``) unchanged.
     """
 
     person: _AsyncPersonResource
@@ -1435,7 +1435,8 @@ class AsyncDataLegion:
             )
         self._base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
         self._timeout = timeout or DEFAULT_TIMEOUT
-        # Sandbox mode: Enrichment, Bulk Enrichment, Search and Discover return sample records, free.
+        # Sandbox mode: Enrichment, Bulk Enrichment, Search and
+        # Discover return sample records, free.
         self._sandbox = sandbox
 
         if httpx_client is not None:
@@ -1487,11 +1488,11 @@ class AsyncDataLegion:
         self.rate_limit_policy = response.headers.get("RateLimit-Policy")
         self.retry_after = _safe_int(response.headers.get("Retry-After"))
         self.correlation_id = response.headers.get("Correlation-ID")
-        # search/discover only: "exact" | "estimate" | "page" — how `total` was
-        # derived. `estimate` means the count ran out of time: a lower bound.
+        # search/discover only: "exact" | "estimate" | "page" — how `total` was derived. `estimate`
+        # means the count ran out of time: a lower bound.
         self.total_count_status = response.headers.get("Total-Count-Status")
-        # search/discover only: why a filter was flagged (for example an industry
-        # name no stored value matches) and what to change. None when absent.
+        # search/discover only: why a filter was flagged (for example an industry name no stored
+        # value matches) and what to change. None when absent.
         self.search_warning = response.headers.get("Search-Warning")
 
     async def _post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:

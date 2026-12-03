@@ -46,14 +46,12 @@ API_KEY = os.environ.get("DATALEGION_API_KEY", "")
 requires_api_key = pytest.mark.skipif(not API_KEY, reason="No DATALEGION_API_KEY set")
 integration = pytest.mark.integration
 
-# No real person in the code: person lookups that need a match run in sandbox mode, whose record fills
-# every field and names no one; a bad key fails before the input matters.
+# No real person in the code: person lookups that need a match run in sandbox mode, whose record
+# fills every field and names no one; a bad key fails before the input matters.
 MADE_UP_PROFILE = "https://www.linkedin.com/in/jane-exampleton-0001/"
 
 
-# ---------------------------------------------------------------------------
-# Fixtures
-# ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- Fixtures
 
 
 @pytest.fixture
@@ -88,9 +86,7 @@ async def async_sandbox_client():
     await c.close()
 
 
-# ---------------------------------------------------------------------------
-# Client initialization
-# ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- Client initialization
 
 
 class TestClientInit:
@@ -150,9 +146,7 @@ class TestClientInit:
             assert c._api_key == API_KEY
 
 
-# ---------------------------------------------------------------------------
-# Error handling
-# ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- Error handling
 
 
 class TestErrorHandling:
@@ -175,9 +169,7 @@ class TestErrorHandling:
         await c.close()
 
 
-# ---------------------------------------------------------------------------
-# Person endpoints
-# ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- Person endpoints
 
 
 @requires_api_key
@@ -250,8 +242,8 @@ class TestDynamicBulkEnrich:
             },
         ]
     }
-    # All three accepted field shapes (phones / emails / both) plus a no-match and an
-    # errored item, so the response covers every per-item outcome the endpoint returns.
+    # All three accepted field shapes (phones / emails / both) plus a no-match and an errored item,
+    # so the response covers every per-item outcome the endpoint returns.
     _ITEMS: ClassVar[list[dict]] = [
         {
             "social_url": "https://www.linkedin.com/in/jane",
@@ -621,9 +613,7 @@ class TestPersonBulkEnrich:
         assert len(result.results) > 0
 
 
-# ---------------------------------------------------------------------------
-# Company endpoints
-# ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- Company endpoints
 
 
 @requires_api_key
@@ -731,9 +721,7 @@ class TestCompanyDiscover:
         assert isinstance(result.matches, list)
 
 
-# ---------------------------------------------------------------------------
-# Utility endpoints
-# ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- Utility endpoints
 
 
 @requires_api_key
@@ -920,9 +908,7 @@ class TestUtilityReportUnit:
         assert result.subject_type == "company"
 
 
-# ---------------------------------------------------------------------------
-# Health endpoint
-# ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- Health endpoint
 
 
 @requires_api_key
@@ -1149,7 +1135,7 @@ def test_enrich_takes_no_multiple_results():
 
 
 class TestSearchInputsCountAndCredits:
-    """filters, sql and es_query; the free count; the credit balance: mocked, no live API key needed."""
+    """filters, sql and es_query; the free count; the credit balance: mocked, no live key needed."""
 
     def test_search_sends_each_input_by_its_own_name(self):
         bodies = []

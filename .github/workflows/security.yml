@@ -64,8 +64,8 @@ jobs:
         with:
           persist-credentials: false
       # Pinned and checksum-verified (the upgrade sweep moves the version and both digests).
-      # actionlint runs shellcheck on every `run:` script when shellcheck is on PATH, so
-      # install it rather than let those checks skip silently.
+      # actionlint runs shellcheck on every `run:` script when shellcheck is on PATH, so install it
+      # rather than let those checks skip silently.
       - name: Lint workflows (actionlint + shellcheck)
         env:
           ACTIONLINT_VERSION: 1.7.12
