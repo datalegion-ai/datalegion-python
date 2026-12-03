@@ -64,7 +64,7 @@ class PermissionDeniedError(APIError):
 
 
 class NotFoundError(APIError):
-    """Raised when nothing matches, such as an Enrichment with no match (404). No credits used."""
+    """Raised when nothing matches, an Enrichment with no match (HTTP 404). No credits are used."""
 
 
 class RequestTimeoutError(APIError):

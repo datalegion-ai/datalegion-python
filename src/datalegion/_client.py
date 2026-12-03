@@ -124,7 +124,7 @@ def _first_match(data: dict[str, Any], subject: str) -> dict[str, Any]:
 
 
 def _safe_int(value: str | None) -> int | None:
-    """Parse an int-valued header; None when missing or non-numeric (``"unlimited"`` contracts)."""
+    """Parse an int-valued header; None when missing or non-numeric (``"unlimited"``)."""
     if value is None:
         return None
     try:
@@ -282,7 +282,8 @@ class _PersonResource:
         takes a Boolean search string. ``sql`` is a ``SELECT * FROM people WHERE ...`` statement and
         ``es_query`` an Elasticsearch-style query object. ``query``, the older form of ``sql`` /
         ``es_query``, still works. For deep paging send the previous page's ``next_cursor`` as
-        ``cursor`` (without ``offset``); the last page has no ``next_cursor``."""
+        ``cursor`` (without ``offset``); the last page has no ``next_cursor``.
+        """
         body = _strip_none(
             {
                 "filters": filters,
@@ -310,10 +311,11 @@ class _PersonResource:
     ) -> CountResponse:
         """Count the people a search would match, without returning records. Free.
 
-        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total``
-        is rounded (to the nearest 10 under 100, else to two significant figures); ``total_status``
-        is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound) or ``"under"``
-        (fewer than 10, possibly none)."""
+        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``).
+        ``total`` is rounded (to the nearest 10 under 100, else to two significant figures);
+        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound)
+        or ``"under"`` (fewer than 10, possibly none).
+        """
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(self._client._post("/person/search/count", body))
 
@@ -332,8 +334,9 @@ class _PersonResource:
         """Discover people using a natural language query.
 
         For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
-        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too. The
-        last page has no ``next_cursor``."""
+        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too.
+        The last page has no ``next_cursor``.
+        """
         body = _strip_none(
             {
                 "query": query,
@@ -460,7 +463,8 @@ class _CompanyResource:
         takes a Boolean search string. ``sql`` is a ``SELECT * FROM companies WHERE ...`` statement
         and ``es_query`` an Elasticsearch-style query object. ``query``, the older form of ``sql`` /
         ``es_query``, still works. For deep paging send the previous page's ``next_cursor`` as
-        ``cursor`` (without ``offset``); the last page has no ``next_cursor``."""
+        ``cursor`` (without ``offset``); the last page has no ``next_cursor``.
+        """
         body = _strip_none(
             {
                 "filters": filters,
@@ -488,10 +492,11 @@ class _CompanyResource:
     ) -> CountResponse:
         """Count the companies a search would match, without returning records. Free.
 
-        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total``
-        is rounded (to the nearest 10 under 100, else to two significant figures); ``total_status``
-        is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound) or ``"under"``
-        (fewer than 10, possibly none)."""
+        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``).
+        ``total`` is rounded (to the nearest 10 under 100, else to two significant figures);
+        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound)
+        or ``"under"`` (fewer than 10, possibly none).
+        """
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(self._client._post("/company/search/count", body))
 
@@ -510,8 +515,9 @@ class _CompanyResource:
         """Discover companies using a natural language query.
 
         For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
-        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too. The
-        last page has no ``next_cursor``."""
+        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too.
+        The last page has no ``next_cursor``.
+        """
         body = _strip_none(
             {
                 "query": query,
@@ -812,7 +818,8 @@ class _AsyncPersonResource:
         takes a Boolean search string. ``sql`` is a ``SELECT * FROM people WHERE ...`` statement and
         ``es_query`` an Elasticsearch-style query object. ``query``, the older form of ``sql`` /
         ``es_query``, still works. For deep paging send the previous page's ``next_cursor`` as
-        ``cursor`` (without ``offset``); the last page has no ``next_cursor``."""
+        ``cursor`` (without ``offset``); the last page has no ``next_cursor``.
+        """
         body = _strip_none(
             {
                 "filters": filters,
@@ -840,10 +847,11 @@ class _AsyncPersonResource:
     ) -> CountResponse:
         """Count the people a search would match, without returning records. Free.
 
-        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total``
-        is rounded (to the nearest 10 under 100, else to two significant figures); ``total_status``
-        is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound) or ``"under"``
-        (fewer than 10, possibly none)."""
+        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``).
+        ``total`` is rounded (to the nearest 10 under 100, else to two significant figures);
+        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound)
+        or ``"under"`` (fewer than 10, possibly none).
+        """
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(await self._client._post("/person/search/count", body))
 
@@ -862,8 +870,9 @@ class _AsyncPersonResource:
         """Discover people using a natural language query.
 
         For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
-        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too. The
-        last page has no ``next_cursor``."""
+        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too.
+        The last page has no ``next_cursor``.
+        """
         body = _strip_none(
             {
                 "query": query,
@@ -990,7 +999,8 @@ class _AsyncCompanyResource:
         takes a Boolean search string. ``sql`` is a ``SELECT * FROM companies WHERE ...`` statement
         and ``es_query`` an Elasticsearch-style query object. ``query``, the older form of ``sql`` /
         ``es_query``, still works. For deep paging send the previous page's ``next_cursor`` as
-        ``cursor`` (without ``offset``); the last page has no ``next_cursor``."""
+        ``cursor`` (without ``offset``); the last page has no ``next_cursor``.
+        """
         body = _strip_none(
             {
                 "filters": filters,
@@ -1018,10 +1028,11 @@ class _AsyncCompanyResource:
     ) -> CountResponse:
         """Count the companies a search would match, without returning records. Free.
 
-        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``). ``total``
-        is rounded (to the nearest 10 under 100, else to two significant figures); ``total_status``
-        is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound) or ``"under"``
-        (fewer than 10, possibly none)."""
+        Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``).
+        ``total`` is rounded (to the nearest 10 under 100, else to two significant figures);
+        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound)
+        or ``"under"`` (fewer than 10, possibly none).
+        """
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(await self._client._post("/company/search/count", body))
 
@@ -1040,8 +1051,9 @@ class _AsyncCompanyResource:
         """Discover companies using a natural language query.
 
         For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
-        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too. The
-        last page has no ``next_cursor``."""
+        ``offset``) with the same ``query``: it reruns the same search, past 10,000 results too.
+        The last page has no ``next_cursor``.
+        """
         body = _strip_none(
             {
                 "query": query,
