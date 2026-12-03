@@ -55,8 +55,8 @@ packages = ["src/datalegion"]
 [tool.hatch.build.targets.sdist]
 only-include = ["src/datalegion", "tests"]
 # The shipped tests must pass from the sdist alone. tests/test_ci.py checks .github/ and
-# lefthook.yml, which the sdist leaves out, and the test conventions read the git index, which
-# an sdist has none of, so those stay out too.
+# lefthook.yml, which the sdist leaves out, and the test conventions read the git index, which an
+# sdist has none of, so those stay out too.
 exclude = ["tests/test_ci.py", "tests/test_conventions.py", "tests/_conventions.py"]
 
 [dependency-groups]
@@ -80,8 +80,16 @@ line-length = 100
 extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
-select = ["E", "F", "B", "I", "UP", "RUF", "W291", "ERA"]
+select = ["E", "F", "B", "I", "UP", "RUF", "W291", "ERA", "W505"]
 ignore = ["E501", "D202", "RUF067"]
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+# Copied byte for byte (the vendored conventions; the fleet-identical workflow-name check)
+"tests/_conventions.py" = ["W505"]
+".github/scripts/check_workflow_names.py" = ["W505"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["datalegion"]

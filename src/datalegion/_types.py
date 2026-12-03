@@ -13,9 +13,7 @@ class _Base(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
-# ---------------------------------------------------------------------------
 # Shared / Nested Types
-# ---------------------------------------------------------------------------
 
 
 class CleanedRaw(_Base):
@@ -143,9 +141,7 @@ class Certification(_Base):
     expiration_date: str | None = None
 
 
-# ---------------------------------------------------------------------------
 # Person Response
-# ---------------------------------------------------------------------------
 
 
 class PersonResponse(_Base):
@@ -323,9 +319,7 @@ class DynamicBulkPersonEnrichResponse(_Base):
     results: list[DynamicBulkPersonResult] = []
 
 
-# ---------------------------------------------------------------------------
 # Company Response
-# ---------------------------------------------------------------------------
 
 
 class Ticker(_Base):
@@ -479,9 +473,7 @@ class BulkCompanyEnrichResponse(_Base):
     results: list[BulkCompanyItemResult] = []
 
 
-# ---------------------------------------------------------------------------
 # Utility Response Types
-# ---------------------------------------------------------------------------
 
 
 class FieldCleanResult(_Base):
@@ -537,9 +529,7 @@ class ValidationResponse(_Base):
     email_check: EmailDomainCheck | None = None
 
 
-# ---------------------------------------------------------------------------
 # Data Issue Report Response
-# ---------------------------------------------------------------------------
 
 
 class DataIssueReportResponse(_Base):
@@ -553,9 +543,7 @@ class DataIssueReportResponse(_Base):
     created_at: str
 
 
-# ---------------------------------------------------------------------------
 # Health Response
-# ---------------------------------------------------------------------------
 
 
 class HealthResponse(_Base):

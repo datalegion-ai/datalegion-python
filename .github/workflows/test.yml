@@ -74,8 +74,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Every non-EOL CPython line pyproject.toml's classifiers claim. The main branch
-        # requires each leg by name: a new leg is added there after its first green run.
+        # Every non-EOL CPython line pyproject.toml's classifiers claim. The main branch requires
+        # each leg by name: a new leg is added there after its first green run.
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - name: Checkout
@@ -88,7 +88,8 @@ jobs:
         with:
           version: "0.13.x"
           enable-cache: true
-          # Matrix legs share one cache key otherwise and race to save it ("Unable to reserve cache").
+          # Matrix legs share one cache key otherwise and race to
+          # save it ("Unable to reserve cache").
           cache-suffix: py${{ matrix.python-version }}
           cache-dependency-glob: "uv.lock"
 
