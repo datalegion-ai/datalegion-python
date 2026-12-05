@@ -23,6 +23,7 @@ from datalegion import (
     EmailHashResponse,
     FieldCleanResponse,
     HealthResponse,
+    NpiTaxonomy,
     PersonMatchesResponse,
     PersonResponse,
     ValidationResponse,
@@ -983,7 +984,7 @@ class TestPersonNpiParse:
 
     _FAKE: ClassVar[dict] = {
         "matches": [
-            {"person": {"legion_id": "p1", "npi": "1679576722", "npi_last_updated": "2026-07-13"}}
+            {"person": {"legion_id": "p1", "npi": "9000000015", "npi_last_updated": "2026-07-13"}}
         ],
         "total": 1,
     }
@@ -991,23 +992,56 @@ class TestPersonNpiParse:
     def test_enrich_posts_npi_and_parses_the_fields(self):
         c = DataLegion(api_key="legion_test")
         with patch.object(c, "_post", return_value=self._FAKE) as mock_post:
-            person = c.person.enrich(npi="1679576722")
-        mock_post.assert_called_once_with("/person/enrich", {"npi": "1679576722"})
-        assert (person.npi, person.npi_last_updated) == ("1679576722", "2026-07-13")
+            person = c.person.enrich(npi="9000000015")
+        mock_post.assert_called_once_with("/person/enrich", {"npi": "9000000015"})
+        assert (person.npi, person.npi_last_updated) == ("9000000015", "2026-07-13")
         c.close()
 
     async def test_async_enrich_posts_npi(self):
         c = AsyncDataLegion(api_key="legion_test")
         with patch.object(c, "_post", new=AsyncMock(return_value=self._FAKE)) as mock_post:
-            person = await c.person.enrich(npi="1679576722")
-        mock_post.assert_awaited_once_with("/person/enrich", {"npi": "1679576722"})
-        assert person.npi == "1679576722"
+            person = await c.person.enrich(npi="9000000015")
+        mock_post.assert_awaited_once_with("/person/enrich", {"npi": "9000000015"})
+        assert person.npi == "9000000015"
 
     def test_a_response_without_npi_has_none(self):
         body = {"matches": [{"person": {"legion_id": "p1"}}], "total": 1}
         with _mock_client(lambda _r: httpx.Response(200, json=body)) as c:
             person = c.person.enrich(email="jane@acme.com")
         assert (person.npi, person.npi_last_updated) == (None, None)
+        assert (person.npi_primary_taxonomy_code, person.npi_enumeration_date) == (None, None)
+        assert (person.npi_taxonomies, person.npi_credentials) == ([], [])
+
+    def test_the_taxonomies_parse_as_typed_entries_in_order(self):
+        taxonomy = {
+            "code": "207QA0505X",
+            "grouping": "allopathic & osteopathic physicians",
+            "classification": "family medicine",
+            "specialization": "adult medicine",
+            "primary": True,
+            "license_state_codes": ["US-CA"],
+        }
+        second = {"code": "208D00000X", "primary": False}
+        person_body = {
+            "legion_id": "p1",
+            "npi": "9000000015",
+            "npi_primary_taxonomy_code": "207QA0505X",
+            "npi_enumeration_date": "2006-05-23",
+            "npi_taxonomies": [taxonomy, second],
+            "npi_credentials": ["MD"],
+        }
+        body = {"matches": [{"person": person_body}], "total": 1}
+        with _mock_client(lambda _r: httpx.Response(200, json=body)) as c:
+            person = c.person.enrich(npi="9000000015")
+        assert all(isinstance(t, NpiTaxonomy) for t in person.npi_taxonomies)
+        first, other = person.npi_taxonomies
+        assert first.model_dump() == taxonomy
+        assert (other.code, other.primary, other.license_state_codes) == ("208D00000X", False, [])
+        assert (person.npi_primary_taxonomy_code, person.npi_enumeration_date) == (
+            "207QA0505X",
+            "2006-05-23",
+        )
+        assert person.npi_credentials == ["MD"]
 
 
 class TestUserAgent:
