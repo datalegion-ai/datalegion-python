@@ -123,19 +123,6 @@ while True:
 
 Company search takes the same inputs and `cursor`.
 
-### Count before you search
-
-`count` takes what `search` takes and returns how many records match, rounded, without returning any. It is free and works with zero credits left: it needs an active plan that includes search, not a balance.
-
-```python
-counted = client.person.count(
-    filters={"job_title": "nurse practitioner", "company_industry": "hospitals and health care"}
-)
-print(counted.total, counted.total_status)  # 110000 about
-```
-
-`total_status` is `about` (the rounded count), `at_least` (counting ran out of time or some shards refused: a lower bound) or `under` (fewer than 10, possibly none). Counts are limited to 10 a minute and 100 an hour (5 and 30 on a free trial), and refuse filters on fields that identify one record (ids, names, emails, phones, URLs, domains, tickers): look one record up with enrich.
-
 ## Person Discover
 
 Search for people using natural language.
@@ -190,7 +177,6 @@ results = client.company.search(
 for match in results.matches:
     print(match.company.name.cleaned)
 
-counted = client.company.count(sql="SELECT * FROM companies WHERE industry = 'banking'")
 ```
 
 ## Company Discover
