@@ -313,8 +313,8 @@ class _PersonResource:
 
         Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``).
         ``total`` is rounded (to the nearest 10 under 100, else to two significant figures);
-        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound)
-        or ``"under"`` (fewer than 10, possibly none).
+        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time or some shards
+        refused: a lower bound) or ``"under"`` (fewer than 10, possibly none).
         """
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(self._client._post("/person/search/count", body))
@@ -494,8 +494,8 @@ class _CompanyResource:
 
         Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``).
         ``total`` is rounded (to the nearest 10 under 100, else to two significant figures);
-        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound)
-        or ``"under"`` (fewer than 10, possibly none).
+        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time or some shards
+        refused: a lower bound) or ``"under"`` (fewer than 10, possibly none).
         """
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(self._client._post("/company/search/count", body))
@@ -849,8 +849,8 @@ class _AsyncPersonResource:
 
         Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``).
         ``total`` is rounded (to the nearest 10 under 100, else to two significant figures);
-        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound)
-        or ``"under"`` (fewer than 10, possibly none).
+        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time or some shards
+        refused: a lower bound) or ``"under"`` (fewer than 10, possibly none).
         """
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(await self._client._post("/person/search/count", body))
@@ -1030,8 +1030,8 @@ class _AsyncCompanyResource:
 
         Takes what ``search`` takes (exactly one of ``filters``, ``sql`` or ``es_query``).
         ``total`` is rounded (to the nearest 10 under 100, else to two significant figures);
-        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time: a lower bound)
-        or ``"under"`` (fewer than 10, possibly none).
+        ``total_status`` is ``"about"``, ``"at_least"`` (counting ran out of time or some shards
+        refused: a lower bound) or ``"under"`` (fewer than 10, possibly none).
         """
         body = _strip_none({"filters": filters, "sql": sql, "es_query": es_query})
         return CountResponse.model_validate(await self._client._post("/company/search/count", body))
@@ -1336,7 +1336,7 @@ class DataLegion:
         self.retry_after = _safe_int(response.headers.get("Retry-After"))
         self.correlation_id = response.headers.get("Correlation-ID")
         # search/discover only: "exact" | "estimate" | "page" — how `total` was derived. `estimate`
-        # means the count ran out of time: a lower bound.
+        # means the count ran out of time or failed: a lower bound.
         self.total_count_status = response.headers.get("Total-Count-Status")
         # search/discover only: why a filter was flagged (for example an industry name no stored
         # value matches) and what to change. None when absent.
@@ -1501,7 +1501,7 @@ class AsyncDataLegion:
         self.retry_after = _safe_int(response.headers.get("Retry-After"))
         self.correlation_id = response.headers.get("Correlation-ID")
         # search/discover only: "exact" | "estimate" | "page" — how `total` was derived. `estimate`
-        # means the count ran out of time: a lower bound.
+        # means the count ran out of time or failed: a lower bound.
         self.total_count_status = response.headers.get("Total-Count-Status")
         # search/discover only: why a filter was flagged (for example an industry name no stored
         # value matches) and what to change. None when absent.

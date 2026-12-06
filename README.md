@@ -134,7 +134,7 @@ counted = client.person.count(
 print(counted.total, counted.total_status)  # 110000 about
 ```
 
-`total_status` is `about` (the rounded count), `at_least` (counting ran out of time: a lower bound) or `under` (fewer than 10, possibly none). Counts are limited to 10 a minute and 100 an hour (5 and 30 on a free trial), and refuse filters on fields that identify one record (ids, names, emails, phones, URLs, domains, tickers): look one record up with enrich.
+`total_status` is `about` (the rounded count), `at_least` (counting ran out of time or some shards refused: a lower bound) or `under` (fewer than 10, possibly none). Counts are limited to 10 a minute and 100 an hour (5 and 30 on a free trial), and refuse filters on fields that identify one record (ids, names, emails, phones, URLs, domains, tickers): look one record up with enrich.
 
 ## Person Discover
 
@@ -331,7 +331,7 @@ print(client.total_count_status)     # search/discover: "exact" | "estimate" | "
 print(client.search_warning)         # search/discover: why a filter was flagged, or None
 ```
 
-On `search`/`discover`, `total_count_status` tells you how the response `total` was derived: `exact` (true count), `estimate` (on broad queries where the exact count runs out of time: the matches counted by then, a lower bound, so read it as "at least"), or `page` (count unavailable; `total` is the offset plus the rows returned).
+On `search`/`discover`, `total_count_status` tells you how the response `total` was derived: `exact` (true count), `estimate` (on broad queries where the exact count runs out of time or fails: a lower bound, so read it as "at least"), or `page` (nothing counted reaches this page, as on a deep page of a broad query; `total` is the offset plus the rows returned).
 
 `search_warning` is set when a search flags one of its filters: for example an industry name that no stored value matches (the page comes back empty without being charged). It says what to change.
 
