@@ -141,6 +141,17 @@ class Certification(_Base):
     expiration_date: str | None = None
 
 
+class NpiTaxonomy(_Base):
+    """One NPI taxonomy of a provider's NPI: the primary first, then by code."""
+
+    code: str | None = None
+    grouping: str | None = None
+    classification: str | None = None
+    specialization: str | None = None
+    primary: bool | None = None
+    license_state_codes: list[str] = []
+
+
 # Person Response
 
 
@@ -205,6 +216,10 @@ class PersonResponse(_Base):
     # NPI
     npi: str | None = None
     npi_last_updated: str | None = None
+    npi_primary_taxonomy_code: str | None = None
+    npi_enumeration_date: str | None = None
+    npi_taxonomies: list[NpiTaxonomy] = []
+    npi_credentials: list[str] = []
 
     # Narrative
     headline: CleanedRaw | None = None

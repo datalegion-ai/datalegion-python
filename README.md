@@ -58,7 +58,8 @@ person = client.person.enrich(social_url="https://linkedin.com/in/johndoe")
 
 # Enrich a US healthcare provider by NPI (your plan must include NPI)
 person = client.person.enrich(npi="1234567893")
-print(person.npi, person.npi_last_updated)
+print(person.npi, person.npi_primary_taxonomy_code, person.npi_credentials)
+print(person.npi_taxonomies[0].classification if person.npi_taxonomies else None)
 ```
 
 ## Person Search
