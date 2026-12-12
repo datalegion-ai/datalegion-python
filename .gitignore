@@ -18,3 +18,7 @@ build/
 
 # Local agent instructions: never in the repo (it goes public at release) or the package
 .claude/
+
+# Git worktrees
+.worktrees/
+.wt/
