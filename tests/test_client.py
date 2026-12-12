@@ -328,7 +328,7 @@ class TestRequestCore:
     """HTTP core: status→exception mapping, header capture, helpers — all mocked."""
 
     @pytest.mark.parametrize(
-        "status,exc",
+        ("status", "exc"),
         [
             (400, BadRequestError),
             (401, AuthenticationError),

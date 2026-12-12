@@ -43,7 +43,8 @@ def test_wheel_marks_the_package_typed(dist: Path) -> None:
 
 def test_sdist_carries_no_repo_tooling(dist: Path) -> None:
     (sdist,) = dist.glob("*.tar.gz")
-    names = tarfile.open(sdist).getnames()
+    with tarfile.open(sdist) as archive:
+        names = archive.getnames()
     leaked = [
         n
         for n in names

@@ -62,6 +62,7 @@ exclude = ["tests/test_ci.py", "tests/test_conventions.py", "tests/_conventions.
 [dependency-groups]
 dev = [
     "ruff>=0.15.18",
+    "ty>=1.4.0",
     # mdformat-gfm formats tables itself; no mdformat-tables.
     "mdformat>=1.0.0",
     "mdformat-gfm>=1.0.0",
@@ -73,27 +74,19 @@ dev = [
 ]
 
 [tool.ruff]
+extend = "ruff-base.toml"
 target-version = "py311"
-line-length = 100
-# mdformat owns Markdown; ruff would reformat README.md's code
-# blocks and collapse their aligned comments.
-extend-exclude = ["*.md"]
-
-[tool.ruff.lint]
-select = ["E", "F", "B", "I", "UP", "RUF", "W291", "ERA", "W505"]
-ignore = ["E501", "D202", "RUF067"]
-
-[tool.ruff.lint.pycodestyle]
-max-doc-length = 100
-
-[tool.ruff.lint.per-file-ignores]
-# Copied byte for byte (the vendored conventions; the fleet-identical workflow-name check)
-"tests/_conventions.py" = ["W505"]
-".github/scripts/check_workflow_names.py" = ["W505"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["datalegion"]
-combine-as-imports = true
+
+[tool.ty.environment]
+python-version = "3.11"
+
+# A test passes bad values on purpose, and a None it didn't expect fails it anyway
+[[tool.ty.overrides]]
+include = ["**/tests/**", "**/test_*.py", "**/conftest.py"]
+rules = { invalid-argument-type = "ignore", missing-attribute = "ignore", missing-union-attribute = "ignore", no-matching-overload = "ignore", not-callable = "ignore", not-iterable = "ignore", not-subscriptable = "ignore", unknown-argument = "ignore", unsupported-operator = "ignore" }
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

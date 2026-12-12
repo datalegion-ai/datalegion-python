@@ -8,7 +8,7 @@ def _run(cmd: list[str], *, fatal: bool = True) -> bool:
     print(f"\n{'=' * 60}")
     print(f"Running: {' '.join(cmd)}")
     print("=" * 60)
-    result = subprocess.run(cmd)
+    result = subprocess.run(cmd, check=False)
     if result.returncode != 0:
         if fatal:
             print(f"FAILED: {' '.join(cmd)}")
@@ -26,6 +26,8 @@ def main() -> None:
 
     # Lint with auto-fix
     _run(["ruff", "check", "--fix", "src/", "tests/", "scripts/"])
+
+    _run(["ty", "check"])
 
     # Format markdown
     _run(
