@@ -40,6 +40,16 @@ client = DataLegion()
 
 Look up a person by email, phone, social URL, name, or other identifiers. Returns a `PersonResponse` with full type hints and dot access.
 
+The people in these examples are made up, so a live lookup finds nobody (and costs nothing). Start in the [sandbox](#sandbox), which answers any address with a sample record and uses no credits:
+
+```python
+sandbox = DataLegion(api_key="legion_...", sandbox=True)
+person = sandbox.person.enrich(email="john@example.com")
+print(person.full_name)  # a sample record
+```
+
+Then look up someone you know:
+
 ```python
 person = client.person.enrich(email="john@example.com")
 print(person.full_name)
@@ -108,17 +118,15 @@ results = client.person.search(
 )
 ```
 
-For deep paging and exports, send each page's `next_cursor` back as `cursor` (instead of `offset`). The last page has no `next_cursor`. A cursor belongs to one search on one dataset build, so after a new build, start again from the first page.
+For deep paging and exports, send each page's `next_cursor` back as `cursor` (instead of `offset`). The last page has no `next_cursor`. Each record returned costs a credit, so cap how many you collect. A cursor belongs to one search on one dataset build, so after a new build, start again from the first page.
 
 ```python
-cursor = None
-while True:
-    page = client.person.search(filters={"state_code": "OH"}, limit=100, cursor=cursor)
-    for match in page.matches:
-        print(match.person.legion_id)
-    cursor = page.next_cursor
-    if not cursor:
-        break
+filters = {"state_code": "OH"}
+page = client.person.search(filters=filters, limit=100)
+people = list(page.matches)
+while page.next_cursor and len(people) < 1000:
+    page = client.person.search(filters=filters, limit=100, cursor=page.next_cursor)
+    people.extend(page.matches)
 ```
 
 Company search takes the same inputs and `cursor`.
@@ -140,14 +148,11 @@ For the next page, send `next_cursor` back as `cursor` with the same `query`: it
 
 ```python
 query = "engineers in San Francisco who worked at Google"
-cursor = None
-while True:
-    page = client.person.discover(query=query, limit=100, cursor=cursor)
-    for match in page.matches:
-        print(match.person.legion_id)
-    cursor = page.next_cursor
-    if not cursor:
-        break
+page = client.person.discover(query=query, limit=100)
+people = list(page.matches)
+while page.next_cursor and len(people) < 1000:  # each record costs a credit
+    page = client.person.discover(query=query, limit=100, cursor=page.next_cursor)
+    people.extend(page.matches)
 ```
 
 ## Company Enrichment
@@ -211,7 +216,7 @@ for field, result in cleaned.results.items():
 ### Hash Email
 
 ```python
-hashed = client.utility.hash_email(email="john@example.com")
+hashed = client.utility.hash_email(email="John.Doe+tag@gmail.com")
 print(hashed.hashes["sha256"])
 print(hashed.hashes["md5"])
 ```
