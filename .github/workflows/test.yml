@@ -40,7 +40,7 @@ jobs:
         run: uv python install  # .python-version, the 3.11 floor
 
       - name: Install dependencies
-        run: uv sync --frozen --dev
+        run: uv sync --locked --dev
 
       - name: Run lint
         run: uv run python scripts/lint.py
@@ -97,7 +97,7 @@ jobs:
         run: uv python install ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --frozen --dev
+        run: uv sync --locked --dev
 
       - name: Check the interpreter is the matrix version
         run: uv run python -c "import sys; v = '%d.%d' % sys.version_info[:2]; assert v == '${{ matrix.python-version }}', f'ran {sys.version}, matrix says ${{ matrix.python-version }}'; print(sys.version)"

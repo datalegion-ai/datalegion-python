@@ -5,9 +5,9 @@ Thank you for your interest in contributing to the Data Legion Python SDK.
 ## Getting Started
 
 1. Fork the repository
-2. Clone your fork and create a new branch
-3. Install dependencies: `uv sync --dev`
-4. Make your changes
+1. Clone your fork and create a new branch
+1. Install dependencies: `uv sync --dev`
+1. Make your changes
 
 ## Development
 

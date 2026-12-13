@@ -1385,7 +1385,7 @@ class DataLegion:
     def __enter__(self) -> DataLegion:
         return self
 
-    def __exit__(self, *args: Any) -> None:
+    def __exit__(self, *_: Any) -> None:
         self.close()
 
 
@@ -1550,5 +1550,5 @@ class AsyncDataLegion:
     async def __aenter__(self) -> AsyncDataLegion:
         return self
 
-    async def __aexit__(self, *args: Any) -> None:
+    async def __aexit__(self, *_: Any) -> None:
         await self.close()

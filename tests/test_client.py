@@ -282,17 +282,17 @@ class TestDynamicBulkEnrich:
         assert isinstance(resp, DynamicBulkPersonEnrichResponse)
         # phones-only row
         assert resp.results[0].legion_id == "L1"
-        assert resp.results[0].phones[0].number == "+14255551234"
+        assert (resp.results[0].phones or [])[0].number == "+14255551234"
         assert resp.results[0].mobile_phone == "+14255551234"
         assert resp.results[0].emails is None
         # emails-only row
         assert resp.results[1].legion_id == "L2"
-        assert resp.results[1].emails[0].address == "john@y.com"
+        assert (resp.results[1].emails or [])[0].address == "john@y.com"
         assert resp.results[1].work_email == "john@y.com"
         assert resp.results[1].phones is None
         # phones + emails row (the combined group request)
-        assert resp.results[2].phones[0].number == "+12065559999"
-        assert resp.results[2].emails[0].address == "jane@x.com"
+        assert (resp.results[2].phones or [])[0].number == "+12065559999"
+        assert (resp.results[2].emails or [])[0].address == "jane@x.com"
         assert resp.results[2].mobile_phone == "+12065559999"
         assert resp.results[2].work_email == "jane@x.com"
         # no-match row: null legion_id, no fields, no error
@@ -328,7 +328,7 @@ class TestRequestCore:
     """HTTP core: status→exception mapping, header capture, helpers — all mocked."""
 
     @pytest.mark.parametrize(
-        "status,exc",
+        ("status", "exc"),
         [
             (400, BadRequestError),
             (401, AuthenticationError),
