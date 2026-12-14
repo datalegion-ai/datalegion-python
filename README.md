@@ -163,8 +163,8 @@ Look up a company by domain, name, LinkedIn ID, or ticker symbol. Returns a `Com
 # By domain
 company = client.company.enrich(domain="google.com")
 print(company.name.cleaned)
-print(company.industry)
-print(company.legion_employee_count)
+print(company.industry, company.size)
+print(company.legion_employee_count)  # a Premium field: None on a plan without it
 
 # By name
 company = client.company.enrich(name="Google")
