@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
+import time
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
@@ -48,6 +50,11 @@ USER_AGENT = f"datalegion-python/{_SDK_VERSION}"
 
 DEFAULT_BASE_URL = "https://api.datalegion.ai"
 DEFAULT_TIMEOUT = 60.0
+
+# Answers no credits were spent on: a rate limit, and the API not taking requests
+_RETRY_STATUSES = frozenset({429, 503})
+# Our limits can run by the month: a longer wait is no wait at all
+_LONGEST_WAIT = 60.0
 
 # Endpoints the API mirrors under /sandbox/: sample records (Jane Sandbox, Sandbox
 # Corp), no credits. Everything else (utilities, reports, health, dynamic bulk)
@@ -99,6 +106,26 @@ def _build_exception(response: httpx.Response) -> DataLegionError:
         error=error,
         details=details,
     )
+
+
+def _retry_wait(
+    attempt: int, retries: int, response: httpx.Response | None, deadline: float
+) -> float | None:
+    """Seconds to wait before trying again, or None when this answer is final.
+
+    ``response`` None is a refused connection: nothing reached the API. A 500, 502, 504 or a
+    timeout is never tried again, since the request may have been charged. A wait that would end
+    after ``deadline`` (``time.monotonic()``) is none.
+    """
+    if attempt >= retries:
+        return None
+    if response is not None and response.status_code not in _RETRY_STATUSES:
+        return None
+    asked = _safe_int(response.headers.get("Retry-After")) if response is not None else None
+    wait = max(0.0, float(asked)) if asked is not None else float(2**attempt)
+    if wait > _LONGEST_WAIT or time.monotonic() + wait > deadline:
+        return None
+    return wait
 
 
 def _strip_none(d: dict[str, Any]) -> dict[str, Any]:
@@ -1241,12 +1268,18 @@ class DataLegion:
     Args:
         api_key: Your API key. Defaults to the ``DATALEGION_API_KEY`` environment variable.
         base_url: The API base URL. Defaults to ``https://api.datalegion.ai``.
-        timeout: Seconds before a request times out. Defaults to 60.
+        timeout: Seconds before a request times out. Defaults to 60. With ``max_retries``, no
+            wait ends more than ``timeout`` after the call began.
         sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample
             records, no credits.
         httpx_client: A client to send requests with, instead of one the SDK creates and closes.
             The SDK still sends to ``base_url`` with its key; the client's own timeout applies
             instead of ``timeout``.
+        max_retries: Times to try again after a 429 or a 503, or a connection the API refused,
+            none of which spends credits. Off (0) unless you set it; 2 is a good start. Each wait
+            is the ``Retry-After`` the API asks for, else 1 then 2 seconds; one over 60 seconds,
+            or one that would pass ``timeout``, raises the error at once. A 500, 502, 504 or a
+            timeout is never tried again, since it may have been charged.
 
     Raises:
         AuthenticationError: No API key was given or set.
@@ -1271,6 +1304,7 @@ class DataLegion:
         timeout: float | None = None,
         sandbox: bool = False,
         httpx_client: httpx.Client | None = None,
+        max_retries: int = 0,
     ) -> None:
         # Trimmed: a key read from a file or pasted with a newline is otherwise rejected by httpx.
         self._api_key = (api_key or os.environ.get("DATALEGION_API_KEY", "")).strip()
@@ -1282,6 +1316,7 @@ class DataLegion:
             )
         self._base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
         self._timeout = timeout or DEFAULT_TIMEOUT
+        self._max_retries = max(0, max_retries)
         # Sandbox mode: Enrichment, Bulk Enrichment, Search and
         # Discover return sample records, free.
         self._sandbox = sandbox
@@ -1344,34 +1379,37 @@ class DataLegion:
 
     def _post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
         """Send a POST request and return the parsed JSON response."""
-        path = _route(path, self._sandbox)
-        if self._owns_client:
-            response = self._client.post(path, json=body)
-        else:
-            response = self._client.post(
-                f"{self._base_url}{path}",
-                json=body,
-                headers=self._default_headers(),
-            )
-        self._update_response_headers(response)
-        if response.status_code >= 400:
-            raise _build_exception(response)
-        return response.json()
+        return self._request("POST", path, body)
 
     def _get(self, path: str) -> dict[str, Any]:
         """Send a GET request and return the parsed JSON response."""
+        return self._request("GET", path, None)
+
+    def _request(self, method: str, path: str, body: dict[str, Any] | None) -> dict[str, Any]:
         path = _route(path, self._sandbox)
-        if self._owns_client:
-            response = self._client.get(path)
-        else:
-            response = self._client.get(
-                f"{self._base_url}{path}",
-                headers=self._default_headers(),
-            )
-        self._update_response_headers(response)
-        if response.status_code >= 400:
-            raise _build_exception(response)
-        return response.json()
+        url, headers = (
+            (path, None)
+            if self._owns_client
+            else (f"{self._base_url}{path}", self._default_headers())
+        )
+        deadline = time.monotonic() + self._timeout
+        for attempt in range(self._max_retries + 1):
+            try:
+                response = self._client.request(method, url, json=body, headers=headers)
+            except httpx.ConnectError:
+                wait = _retry_wait(attempt, self._max_retries, None, deadline)
+                if wait is None:
+                    raise
+                time.sleep(wait)
+                continue
+            self._update_response_headers(response)
+            if response.status_code < 400:
+                return response.json()
+            wait = _retry_wait(attempt, self._max_retries, response, deadline)
+            if wait is None:
+                raise _build_exception(response)
+            time.sleep(wait)
+        raise AssertionError("unreachable")
 
     def health(self) -> HealthResponse:
         """Check API health status."""
@@ -1406,12 +1444,18 @@ class AsyncDataLegion:
     Args:
         api_key: Your API key. Defaults to the ``DATALEGION_API_KEY`` environment variable.
         base_url: The API base URL. Defaults to ``https://api.datalegion.ai``.
-        timeout: Seconds before a request times out. Defaults to 60.
+        timeout: Seconds before a request times out. Defaults to 60. With ``max_retries``, no
+            wait ends more than ``timeout`` after the call began.
         sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample
             records, no credits.
         httpx_client: A client to send requests with, instead of one the SDK creates and closes.
             The SDK still sends to ``base_url`` with its key; the client's own timeout applies
             instead of ``timeout``.
+        max_retries: Times to try again after a 429 or a 503, or a connection the API refused,
+            none of which spends credits. Off (0) unless you set it; 2 is a good start. Each wait
+            is the ``Retry-After`` the API asks for, else 1 then 2 seconds; one over 60 seconds,
+            or one that would pass ``timeout``, raises the error at once. A 500, 502, 504 or a
+            timeout is never tried again, since it may have been charged.
 
     Raises:
         AuthenticationError: No API key was given or set.
@@ -1436,6 +1480,7 @@ class AsyncDataLegion:
         timeout: float | None = None,
         sandbox: bool = False,
         httpx_client: httpx.AsyncClient | None = None,
+        max_retries: int = 0,
     ) -> None:
         # Trimmed: a key read from a file or pasted with a newline is otherwise rejected by httpx.
         self._api_key = (api_key or os.environ.get("DATALEGION_API_KEY", "")).strip()
@@ -1447,6 +1492,7 @@ class AsyncDataLegion:
             )
         self._base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
         self._timeout = timeout or DEFAULT_TIMEOUT
+        self._max_retries = max(0, max_retries)
         # Sandbox mode: Enrichment, Bulk Enrichment, Search and
         # Discover return sample records, free.
         self._sandbox = sandbox
@@ -1509,34 +1555,37 @@ class AsyncDataLegion:
 
     async def _post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
         """Send a POST request and return the parsed JSON response."""
-        path = _route(path, self._sandbox)
-        if self._owns_client:
-            response = await self._client.post(path, json=body)
-        else:
-            response = await self._client.post(
-                f"{self._base_url}{path}",
-                json=body,
-                headers=self._default_headers(),
-            )
-        self._update_response_headers(response)
-        if response.status_code >= 400:
-            raise _build_exception(response)
-        return response.json()
+        return await self._request("POST", path, body)
 
     async def _get(self, path: str) -> dict[str, Any]:
         """Send a GET request and return the parsed JSON response."""
+        return await self._request("GET", path, None)
+
+    async def _request(self, method: str, path: str, body: dict[str, Any] | None) -> dict[str, Any]:
         path = _route(path, self._sandbox)
-        if self._owns_client:
-            response = await self._client.get(path)
-        else:
-            response = await self._client.get(
-                f"{self._base_url}{path}",
-                headers=self._default_headers(),
-            )
-        self._update_response_headers(response)
-        if response.status_code >= 400:
-            raise _build_exception(response)
-        return response.json()
+        url, headers = (
+            (path, None)
+            if self._owns_client
+            else (f"{self._base_url}{path}", self._default_headers())
+        )
+        deadline = time.monotonic() + self._timeout
+        for attempt in range(self._max_retries + 1):
+            try:
+                response = await self._client.request(method, url, json=body, headers=headers)
+            except httpx.ConnectError:
+                wait = _retry_wait(attempt, self._max_retries, None, deadline)
+                if wait is None:
+                    raise
+                await asyncio.sleep(wait)
+                continue
+            self._update_response_headers(response)
+            if response.status_code < 400:
+                return response.json()
+            wait = _retry_wait(attempt, self._max_retries, response, deadline)
+            if wait is None:
+                raise _build_exception(response)
+            await asyncio.sleep(wait)
+        raise AssertionError("unreachable")
 
     async def health(self) -> HealthResponse:
         """Check API health status."""
