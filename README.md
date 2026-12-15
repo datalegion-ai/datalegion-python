@@ -371,7 +371,7 @@ except APIError as e:
 | 5xx    | `ServerError`                               |
 | other  | `APIError`                                  |
 
-`BadRequestError`, `PermissionDeniedError`, `NotFoundError`, `RequestTimeoutError` and `ServerError` subclass `APIError`. The client doesn't retry; on a 429, `client.retry_after` holds the seconds to wait.
+`BadRequestError`, `PermissionDeniedError`, `NotFoundError`, `RequestTimeoutError` and `ServerError` subclass `APIError`. The client doesn't retry unless you pass `max_retries` (2 is a good start): it then tries again after a 429 or a 503, or a connection the API refused, none of which spends credits, waiting as `Retry-After` asks (else 1, then 2 seconds), and never past `timeout`; a wait over 60 seconds raises at once. A 500, 502, 504 or a timeout is never tried again, since it may have been charged. Without it, on a 429 `client.retry_after` holds the seconds to wait.
 
 All exceptions inherit from `DataLegionError` and include these attributes:
 
@@ -394,13 +394,14 @@ Sandbox Discover answers only a few fixed example queries; the error lists them.
 
 ## Configuration
 
-| Parameter      | Default                      | Description                             |
-| -------------- | ---------------------------- | --------------------------------------- |
-| `api_key`      | `DATALEGION_API_KEY` env var | Your API key                            |
-| `base_url`     | `https://api.datalegion.ai`  | API base URL                            |
-| `timeout`      | `60.0`                       | Request timeout in seconds              |
-| `sandbox`      | `False`                      | Return sample records, use no credits   |
-| `httpx_client` | None                         | Custom httpx.Client / httpx.AsyncClient |
+| Parameter      | Default                      | Description                                            |
+| -------------- | ---------------------------- | ------------------------------------------------------ |
+| `api_key`      | `DATALEGION_API_KEY` env var | Your API key                                           |
+| `base_url`     | `https://api.datalegion.ai`  | API base URL                                           |
+| `timeout`      | `60.0`                       | Request timeout in seconds                             |
+| `sandbox`      | `False`                      | Return sample records, use no credits                  |
+| `httpx_client` | None                         | Custom httpx.Client / httpx.AsyncClient                |
+| `max_retries`  | 0                            | Tries again after a 429, a 503 or a refused connection |
 
 ## Documentation
 
