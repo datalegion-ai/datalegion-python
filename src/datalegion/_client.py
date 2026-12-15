@@ -1268,8 +1268,8 @@ class DataLegion:
     Args:
         api_key: Your API key. Defaults to the ``DATALEGION_API_KEY`` environment variable.
         base_url: The API base URL. Defaults to ``https://api.datalegion.ai``.
-        timeout: Seconds before a request times out. Defaults to 60. With ``max_retries``, the
-            whole call, waits included, never takes longer.
+        timeout: Seconds before a request times out. Defaults to 60. With ``max_retries``, no
+            wait ends more than ``timeout`` after the call began.
         sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample
             records, no credits.
         httpx_client: A client to send requests with, instead of one the SDK creates and closes.
@@ -1444,8 +1444,8 @@ class AsyncDataLegion:
     Args:
         api_key: Your API key. Defaults to the ``DATALEGION_API_KEY`` environment variable.
         base_url: The API base URL. Defaults to ``https://api.datalegion.ai``.
-        timeout: Seconds before a request times out. Defaults to 60. With ``max_retries``, the
-            whole call, waits included, never takes longer.
+        timeout: Seconds before a request times out. Defaults to 60. With ``max_retries``, no
+            wait ends more than ``timeout`` after the call began.
         sandbox: Send Enrichment, Bulk Enrichment, Search and Discover to the sandbox: sample
             records, no credits.
         httpx_client: A client to send requests with, instead of one the SDK creates and closes.
