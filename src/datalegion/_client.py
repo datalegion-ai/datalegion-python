@@ -1267,10 +1267,11 @@ class _CreditsResource:
     def usage(
         self, *, start_date: date | str | None = None, end_date: date | str | None = None
     ) -> UsageResponse:
-        """Records returned and credits used from ``start_date`` to ``end_date``. Free.
+        """Items and credits used from ``start_date`` to ``end_date``. Free.
 
         A date or a YYYY-MM-DD string; the API takes the last 30 days to today when they are left
-        out. The counts are records returned (the API's ``total_requests`` keeps its old name).
+        out. The counts are items, under the API's older name ``total_requests`` (see
+        :class:`UsageSummary`).
         """
         params = _date_params(start_date, end_date)
         return UsageResponse.model_validate(self._client._get("/credits/usage", params))
@@ -1289,10 +1290,11 @@ class _AsyncCreditsResource:
     async def usage(
         self, *, start_date: date | str | None = None, end_date: date | str | None = None
     ) -> UsageResponse:
-        """Records returned and credits used from ``start_date`` to ``end_date``. Free.
+        """Items and credits used from ``start_date`` to ``end_date``. Free.
 
         A date or a YYYY-MM-DD string; the API takes the last 30 days to today when they are left
-        out. The counts are records returned (the API's ``total_requests`` keeps its old name).
+        out. The counts are items, under the API's older name ``total_requests`` (see
+        :class:`UsageSummary`).
         """
         params = _date_params(start_date, end_date)
         return UsageResponse.model_validate(await self._client._get("/credits/usage", params))
