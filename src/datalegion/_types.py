@@ -298,7 +298,10 @@ class CreditsResponse(_Base):
 
 
 class UsageSummary(_Base):
-    """Requests and credits over the period, in all and by endpoint and by status."""
+    """Records returned and credits used over the period, in all and by endpoint and by status.
+
+    ``total_requests`` and the two breakdowns count records returned: the API's name is older.
+    """
 
     total_requests: int
     total_credits_used: int

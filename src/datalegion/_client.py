@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 import time
+from datetime import date
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
@@ -127,6 +128,14 @@ def _retry_wait(
     if wait > _LONGEST_WAIT or time.monotonic() + wait > deadline:
         return None
     return wait
+
+
+def _date_params(start_date: date | str | None, end_date: date | str | None) -> dict[str, str]:
+    """The dates given, as YYYY-MM-DD; the ones left out are not sent."""
+    dates = {"start_date": start_date, "end_date": end_date}
+    return {
+        k: v.isoformat() if isinstance(v, date) else v for k, v in dates.items() if v is not None
+    }
 
 
 def _strip_none(d: dict[str, Any]) -> dict[str, Any]:
@@ -1255,12 +1264,15 @@ class _CreditsResource:
         """The team's remaining credits, per contract. Free."""
         return CreditsResponse.model_validate(self._client._get("/credits"))
 
-    def usage(self, *, start_date: str | None = None, end_date: str | None = None) -> UsageResponse:
-        """Requests and credits used from ``start_date`` to ``end_date`` (YYYY-MM-DD). Free.
+    def usage(
+        self, *, start_date: date | str | None = None, end_date: date | str | None = None
+    ) -> UsageResponse:
+        """Records returned and credits used from ``start_date`` to ``end_date``. Free.
 
-        The API takes the last 30 days to today when they are left out.
+        A date or a YYYY-MM-DD string; the API takes the last 30 days to today when they are left
+        out. The counts are records returned (the API's ``total_requests`` keeps its old name).
         """
-        params = _strip_none({"start_date": start_date, "end_date": end_date})
+        params = _date_params(start_date, end_date)
         return UsageResponse.model_validate(self._client._get("/credits/usage", params))
 
 
@@ -1275,13 +1287,14 @@ class _AsyncCreditsResource:
         return CreditsResponse.model_validate(await self._client._get("/credits"))
 
     async def usage(
-        self, *, start_date: str | None = None, end_date: str | None = None
+        self, *, start_date: date | str | None = None, end_date: date | str | None = None
     ) -> UsageResponse:
-        """Requests and credits used from ``start_date`` to ``end_date`` (YYYY-MM-DD). Free.
+        """Records returned and credits used from ``start_date`` to ``end_date``. Free.
 
-        The API takes the last 30 days to today when they are left out.
+        A date or a YYYY-MM-DD string; the API takes the last 30 days to today when they are left
+        out. The counts are records returned (the API's ``total_requests`` keeps its old name).
         """
-        params = _strip_none({"start_date": start_date, "end_date": end_date})
+        params = _date_params(start_date, end_date)
         return UsageResponse.model_validate(await self._client._get("/credits/usage", params))
 
 

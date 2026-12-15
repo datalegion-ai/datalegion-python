@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import datetime as dt
+
 import httpx
+import pytest
 
 from datalegion import AsyncDataLegion, DataLegion, NotFoundError
 
@@ -57,12 +60,8 @@ def test_report_status_reads_the_report_and_another_teams_is_not_found() -> None
         api_key="legion_test", httpx_client=httpx.Client(transport=_transport(seen))
     )
     assert client.utility.report_status(7).status == "received"
-    try:
+    with pytest.raises(NotFoundError):
         client.utility.report_status(8)
-    except NotFoundError:
-        pass
-    else:
-        raise AssertionError("expected NotFoundError")
     assert [r.method for r in seen] == ["GET", "GET"]
 
 
@@ -74,3 +73,12 @@ async def test_the_async_client_has_both() -> None:
     assert (await client.credits.usage(end_date="2026-11-30")).summary.total_requests == 12
     assert (await client.utility.report_status(7)).field == "job_title"
     assert dict(seen[0].url.params) == {"end_date": "2026-11-30"}
+
+
+def test_usage_takes_dates_as_dates_too() -> None:
+    seen: list[httpx.Request] = []
+    client = DataLegion(
+        api_key="legion_test", httpx_client=httpx.Client(transport=_transport(seen))
+    )
+    client.credits.usage(start_date=dt.date(2026, 11, 1), end_date="2026-11-30")
+    assert dict(seen[0].url.params) == {"start_date": "2026-11-01", "end_date": "2026-11-30"}
