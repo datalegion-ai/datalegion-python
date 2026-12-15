@@ -267,7 +267,7 @@ for contract in balance.contracts:
     print(contract.endpoint, contract.credits_remaining)  # "/person" 380.0 (None when unlimited)
 ```
 
-Usage over a period, the last 30 days unless you give dates (`date` objects or `"YYYY-MM-DD"`). Its counts are records returned, under the API's older name `total_requests`:
+Usage over a period, the last 30 days unless you give dates (`date` objects or `"YYYY-MM-DD"`). Its counts are items, under the API's older name `total_requests`: one per record returned, and one per call that returned none (a no-match or an error); a search or Discover page that found nothing counts none:
 
 ```python
 usage = client.credits.usage(start_date="2026-11-01", end_date="2026-11-30")
