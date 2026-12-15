@@ -135,3 +135,9 @@ async def test_the_async_client_tries_again_too(waits) -> None:
     )
     assert (await client.health()).status == "ok"
     assert (len(calls), waits) == (3, [1.0, 2.0])
+
+
+def test_a_negative_retry_after_waits_nothing(waits) -> None:
+    handler, calls = _answers(429, 200, retry_after="-5")
+    assert _client_for(handler, max_retries=2).health().status == "ok"
+    assert (len(calls), waits) == (2, [0.0])

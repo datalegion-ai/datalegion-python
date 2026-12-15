@@ -371,7 +371,7 @@ except APIError as e:
 | 5xx    | `ServerError`                               |
 | other  | `APIError`                                  |
 
-`BadRequestError`, `PermissionDeniedError`, `NotFoundError`, `RequestTimeoutError` and `ServerError` subclass `APIError`. The client doesn't retry unless you pass `max_retries` (2 is a good start): it then tries again after a 429 or a 503, or a connection the API refused, none of which spends credits, waiting as `Retry-After` asks (else 1, then 2 seconds), never ending more than `timeout` after the call began; a wait over 60 seconds raises at once. A 500, 502, 504 or a timeout is never tried again, since it may have been charged. Without it, on a 429 `client.retry_after` holds the seconds to wait.
+`BadRequestError`, `PermissionDeniedError`, `NotFoundError`, `RequestTimeoutError` and `ServerError` subclass `APIError`. The client doesn't retry unless you pass `max_retries` (2 is a good start): it then tries again after a 429 or a 503, or a connection that never reached the API, none of which spends credits, waiting as `Retry-After` asks (else 1, then 2 seconds). A wait over 60 seconds, or one that would end more than `timeout` after the call began, raises at once; httpx applies `timeout` to each step of a request, so a slow last attempt can still run past it. The response fields (`client.retry_after` and the rest) describe the last answer received. A 500, 502, 504 or a timeout is never tried again, since it may have been charged. Without it, on a 429 `client.retry_after` holds the seconds to wait.
 
 All exceptions inherit from `DataLegionError` and include these attributes:
 

@@ -122,7 +122,7 @@ def _retry_wait(
     if response is not None and response.status_code not in _RETRY_STATUSES:
         return None
     asked = _safe_int(response.headers.get("Retry-After")) if response is not None else None
-    wait = float(asked) if asked is not None else float(2**attempt)
+    wait = max(0.0, float(asked)) if asked is not None else float(2**attempt)
     if wait > _LONGEST_WAIT or time.monotonic() + wait > deadline:
         return None
     return wait
