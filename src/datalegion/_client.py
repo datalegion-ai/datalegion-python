@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 import time
+from datetime import date
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
@@ -37,6 +38,7 @@ from ._types import (
     HealthResponse,
     PersonMatchesResponse,
     PersonResponse,
+    UsageResponse,
     ValidationResponse,
 )
 
@@ -126,6 +128,14 @@ def _retry_wait(
     if wait > _LONGEST_WAIT or time.monotonic() + wait > deadline:
         return None
     return wait
+
+
+def _date_params(start_date: date | str | None, end_date: date | str | None) -> dict[str, str]:
+    """The dates given, as YYYY-MM-DD; the ones left out are not sent."""
+    dates = {"start_date": start_date, "end_date": end_date}
+    return {
+        k: v.isoformat() if isinstance(v, date) else v for k, v in dates.items() if v is not None
+    }
 
 
 def _strip_none(d: dict[str, Any]) -> dict[str, Any]:
@@ -690,6 +700,12 @@ class _UtilityResource:
             self._client._post("/utility/report/company", body)
         )
 
+    def report_status(self, report_id: int) -> DataIssueReportResponse:
+        """A report your team submitted, with its status. Another team's report is not found."""
+        return DataIssueReportResponse.model_validate(
+            self._client._get(f"/utility/report/{int(report_id)}")
+        )
+
 
 # Async resource namespaces
 
@@ -1228,6 +1244,12 @@ class _AsyncUtilityResource:
             await self._client._post("/utility/report/company", body)
         )
 
+    async def report_status(self, report_id: int) -> DataIssueReportResponse:
+        """A report your team submitted, with its status. Another team's report is not found."""
+        return DataIssueReportResponse.model_validate(
+            await self._client._get(f"/utility/report/{int(report_id)}")
+        )
+
 
 # Sync client
 
@@ -1242,6 +1264,17 @@ class _CreditsResource:
         """The team's remaining credits, per contract. Free."""
         return CreditsResponse.model_validate(self._client._get("/credits"))
 
+    def usage(
+        self, *, start_date: date | str | None = None, end_date: date | str | None = None
+    ) -> UsageResponse:
+        """Records returned and credits used from ``start_date`` to ``end_date``. Free.
+
+        A date or a YYYY-MM-DD string; the API takes the last 30 days to today when they are left
+        out. The counts are records returned (the API's ``total_requests`` keeps its old name).
+        """
+        params = _date_params(start_date, end_date)
+        return UsageResponse.model_validate(self._client._get("/credits/usage", params))
+
 
 class _AsyncCreditsResource:
     """The team's credits."""
@@ -1252,6 +1285,17 @@ class _AsyncCreditsResource:
     async def balance(self) -> CreditsResponse:
         """The team's remaining credits, per contract. Free."""
         return CreditsResponse.model_validate(await self._client._get("/credits"))
+
+    async def usage(
+        self, *, start_date: date | str | None = None, end_date: date | str | None = None
+    ) -> UsageResponse:
+        """Records returned and credits used from ``start_date`` to ``end_date``. Free.
+
+        A date or a YYYY-MM-DD string; the API takes the last 30 days to today when they are left
+        out. The counts are records returned (the API's ``total_requests`` keeps its old name).
+        """
+        params = _date_params(start_date, end_date)
+        return UsageResponse.model_validate(await self._client._get("/credits/usage", params))
 
 
 class DataLegion:
@@ -1381,11 +1425,17 @@ class DataLegion:
         """Send a POST request and return the parsed JSON response."""
         return self._request("POST", path, body)
 
-    def _get(self, path: str) -> dict[str, Any]:
+    def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         """Send a GET request and return the parsed JSON response."""
-        return self._request("GET", path, None)
+        return self._request("GET", path, None, params)
 
-    def _request(self, method: str, path: str, body: dict[str, Any] | None) -> dict[str, Any]:
+    def _request(
+        self,
+        method: str,
+        path: str,
+        body: dict[str, Any] | None,
+        params: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         path = _route(path, self._sandbox)
         url, headers = (
             (path, None)
@@ -1395,7 +1445,9 @@ class DataLegion:
         deadline = time.monotonic() + self._timeout
         for attempt in range(self._max_retries + 1):
             try:
-                response = self._client.request(method, url, json=body, headers=headers)
+                response = self._client.request(
+                    method, url, json=body, params=params, headers=headers
+                )
             except httpx.ConnectError:
                 wait = _retry_wait(attempt, self._max_retries, None, deadline)
                 if wait is None:
@@ -1557,11 +1609,17 @@ class AsyncDataLegion:
         """Send a POST request and return the parsed JSON response."""
         return await self._request("POST", path, body)
 
-    async def _get(self, path: str) -> dict[str, Any]:
+    async def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         """Send a GET request and return the parsed JSON response."""
-        return await self._request("GET", path, None)
+        return await self._request("GET", path, None, params)
 
-    async def _request(self, method: str, path: str, body: dict[str, Any] | None) -> dict[str, Any]:
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        body: dict[str, Any] | None,
+        params: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         path = _route(path, self._sandbox)
         url, headers = (
             (path, None)
@@ -1571,7 +1629,9 @@ class AsyncDataLegion:
         deadline = time.monotonic() + self._timeout
         for attempt in range(self._max_retries + 1):
             try:
-                response = await self._client.request(method, url, json=body, headers=headers)
+                response = await self._client.request(
+                    method, url, json=body, params=params, headers=headers
+                )
             except httpx.ConnectError:
                 wait = _retry_wait(attempt, self._max_retries, None, deadline)
                 if wait is None:

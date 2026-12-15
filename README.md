@@ -252,12 +252,26 @@ print(report.report_id, report.status)
 
 Company records use `client.utility.report_company()` with the same parameters.
 
+A report's status, by the `report_id` its answer gave (only your team's reports):
+
+```python
+report = client.utility.report_status(7)
+print(report.status)
+```
+
 ## Credits
 
 ```python
 balance = client.credits.balance()
 for contract in balance.contracts:
     print(contract.endpoint, contract.credits_remaining)  # "/person" 380.0 (None when unlimited)
+```
+
+Usage over a period, the last 30 days unless you give dates (`date` objects or `"YYYY-MM-DD"`). Its counts are records returned, under the API's older name `total_requests`:
+
+```python
+usage = client.credits.usage(start_date="2026-11-01", end_date="2026-11-30")
+print(usage.summary.total_credits_used, usage.summary.by_endpoint)
 ```
 
 ## Health Check

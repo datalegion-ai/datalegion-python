@@ -297,6 +297,30 @@ class CreditsResponse(_Base):
     contracts: list[CreditContract] = []
 
 
+class UsageSummary(_Base):
+    """Records returned and credits used over the period, in all and by endpoint and by status.
+
+    ``total_requests`` and the two breakdowns count records returned: the API's name is older.
+    """
+
+    total_requests: int
+    total_credits_used: int
+    by_endpoint: dict[str, int] = {}
+    by_status_code: dict[str, int] = {}
+
+
+class UsagePeriod(_Base):
+    start_date: str
+    end_date: str
+
+
+class UsageResponse(_Base):
+    """The team's usage over a period: 30 days to today unless asked otherwise."""
+
+    summary: UsageSummary
+    period: UsagePeriod
+
+
 class BulkPersonItemResult(_Base):
     """A single result from a Person Bulk Enrichment request."""
 
