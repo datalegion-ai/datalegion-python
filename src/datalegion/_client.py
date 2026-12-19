@@ -27,6 +27,7 @@ from ._exceptions import (
 from ._types import (
     BulkCompanyEnrichResponse,
     BulkPersonEnrichResponse,
+    CompanyDiscoverResponse,
     CompanyMatchesResponse,
     CompanyResponse,
     CountResponse,
@@ -36,6 +37,7 @@ from ._types import (
     EmailHashResponse,
     FieldCleanResponse,
     HealthResponse,
+    PersonDiscoverResponse,
     PersonMatchesResponse,
     PersonResponse,
     UsageResponse,
@@ -367,7 +369,7 @@ class _PersonResource:
         include_fields: str | None = None,
         exclude_fields: str | None = None,
         pretty_print: bool | None = None,
-    ) -> PersonMatchesResponse:
+    ) -> PersonDiscoverResponse:
         """Discover people using a natural language query.
 
         For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
@@ -387,7 +389,7 @@ class _PersonResource:
             }
         )
         data = self._client._post("/person/discover", body)
-        return PersonMatchesResponse.model_validate(data)
+        return PersonDiscoverResponse.model_validate(data)
 
 
 class _CompanyResource:
@@ -548,7 +550,7 @@ class _CompanyResource:
         include_fields: str | None = None,
         exclude_fields: str | None = None,
         pretty_print: bool | None = None,
-    ) -> CompanyMatchesResponse:
+    ) -> CompanyDiscoverResponse:
         """Discover companies using a natural language query.
 
         For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
@@ -568,7 +570,7 @@ class _CompanyResource:
             }
         )
         data = self._client._post("/company/discover", body)
-        return CompanyMatchesResponse.model_validate(data)
+        return CompanyDiscoverResponse.model_validate(data)
 
 
 class _UtilityResource:
@@ -909,7 +911,7 @@ class _AsyncPersonResource:
         include_fields: str | None = None,
         exclude_fields: str | None = None,
         pretty_print: bool | None = None,
-    ) -> PersonMatchesResponse:
+    ) -> PersonDiscoverResponse:
         """Discover people using a natural language query.
 
         For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
@@ -929,7 +931,7 @@ class _AsyncPersonResource:
             }
         )
         data = await self._client._post("/person/discover", body)
-        return PersonMatchesResponse.model_validate(data)
+        return PersonDiscoverResponse.model_validate(data)
 
 
 class _AsyncCompanyResource:
@@ -1090,7 +1092,7 @@ class _AsyncCompanyResource:
         include_fields: str | None = None,
         exclude_fields: str | None = None,
         pretty_print: bool | None = None,
-    ) -> CompanyMatchesResponse:
+    ) -> CompanyDiscoverResponse:
         """Discover companies using a natural language query.
 
         For the next page, send the previous page's ``next_cursor`` as ``cursor`` (without
@@ -1110,7 +1112,7 @@ class _AsyncCompanyResource:
             }
         )
         data = await self._client._post("/company/discover", body)
-        return CompanyMatchesResponse.model_validate(data)
+        return CompanyDiscoverResponse.model_validate(data)
 
 
 class _AsyncUtilityResource:

@@ -269,6 +269,31 @@ class PersonMatchesResponse(_Base):
     next_cursor: str | None = None
 
 
+class DiscoverCondition(_Base):
+    """One condition Discover's search applied, as it read the query."""
+
+    fields: list[str] = []  # the record fields it reads, by their paths in the response
+    # what it asks of them, as the search compares it: values (any of), a bound such as
+    # {"gte": 200} (a date as YYYY-MM or YYYY, a growth rate as a ratio), True, False, or None
+    # when it matches words in the field
+    value: Any = None
+    excluded: bool = False  # the query leaves these values out
+    unknown_kept: bool = False  # records with no value in the fields are kept too
+    asked: str | None = None  # the query's own words that asked for it
+
+
+class DiscoverInterpretation(_Base):
+    """How Discover read the query: every record returned meets each condition."""
+
+    conditions: list[DiscoverCondition] = []
+
+
+class PersonDiscoverResponse(PersonMatchesResponse):
+    """A Discover page of people; ``interpretation`` on a first page with records."""
+
+    interpretation: DiscoverInterpretation | None = None
+
+
 class CountResponse(_Base):
     """How many records a search would match, rounded (search count)."""
 
@@ -498,6 +523,12 @@ class CompanyMatchesResponse(_Base):
     matches: list[CompanyMatch] = []
     total: int = 0
     next_cursor: str | None = None
+
+
+class CompanyDiscoverResponse(CompanyMatchesResponse):
+    """A Discover page of companies; ``interpretation`` on a first page with records."""
+
+    interpretation: DiscoverInterpretation | None = None
 
 
 class BulkCompanyItemResult(_Base):
