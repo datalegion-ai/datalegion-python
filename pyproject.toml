@@ -78,7 +78,6 @@ dev = [
 extend = "ruff-base.toml"
 target-version = "py311"
 
-
 [tool.ruff.lint]
 # Every function names its types (datalegion-infra code-standards.md, Python)
 extend-select = ["ANN"]
@@ -88,6 +87,7 @@ extend-ignore = ["ANN401"]
 [tool.ruff.lint.extend-per-file-ignores]
 # Tests name types where it helps; fixtures and parametrized cases need not repeat them
 "tests/**" = ["ANN"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["datalegion"]
 
