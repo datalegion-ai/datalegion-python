@@ -144,6 +144,14 @@ for match in results.matches:
     print(match.person.full_name)
 ```
 
+A page with records says how the query was read: each condition the search applied, the record fields it reads, its values and the query's own words. Check it before paging on.
+
+```python
+if results.interpretation:
+    for condition in results.interpretation.conditions:
+        print(condition.fields, condition.value, condition.excluded, condition.asked)
+```
+
 For the next page, send `next_cursor` back as `cursor` with the same `query`: it reruns the same search, past 10,000 results too. Company discover pages the same way.
 
 ```python

@@ -18,12 +18,14 @@ from datalegion import (
     AsyncDataLegion,
     BulkCompanyEnrichResponse,
     BulkPersonEnrichResponse,
+    CompanyDiscoverResponse,
     DataLegion,
     DynamicBulkPersonEnrichResponse,
     EmailHashResponse,
     FieldCleanResponse,
     HealthResponse,
     NpiTaxonomy,
+    PersonDiscoverResponse,
     PersonMatchesResponse,
     PersonResponse,
     ValidationResponse,
@@ -491,6 +493,60 @@ class TestRequestCore:
         await c.company.discover(query="banks in Ohio", cursor="xyz")
         await c.close()
         assert [b["cursor"] for b in bodies] == ["abc", "xyz"]
+
+    def test_discover_reads_how_the_query_was_read(self):
+        """A Discover page carries its conditions typed; a page without them reads None."""
+        condition = {
+            "fields": ["job_title"],
+            "value": ["nurse"],
+            "excluded": False,
+            "unknown_kept": False,
+            "asked": "nurses",
+        }
+        pages = iter(
+            [
+                {"matches": [], "total": 1, "interpretation": {"conditions": [condition]}},
+                {"matches": [], "total": 1, "interpretation": {"conditions": [condition]}},
+                {"matches": [], "total": 0},
+            ]
+        )
+
+        def handler(_request):
+            return httpx.Response(200, json=next(pages))
+
+        with _mock_client(handler) as c:
+            person = c.person.discover(query="nurses in Ohio")
+            company = c.company.discover(query="banks in Ohio")
+            empty = c.person.discover(query="nurses in Ohio")
+        for page in (person, company):
+            assert page.interpretation is not None
+            (read,) = page.interpretation.conditions
+            assert (read.fields, read.value, read.asked) == (["job_title"], ["nurse"], "nurses")
+        assert isinstance(person, PersonDiscoverResponse) and isinstance(
+            person, PersonMatchesResponse
+        )
+        assert isinstance(company, CompanyDiscoverResponse)
+        assert empty.interpretation is None
+
+    async def test_async_discover_reads_how_the_query_was_read(self):
+        def handler(_request):
+            return httpx.Response(
+                200,
+                json={
+                    "matches": [],
+                    "total": 1,
+                    "interpretation": {"conditions": [{"fields": ["city"], "value": ["austin"]}]},
+                },
+            )
+
+        c = AsyncDataLegion(
+            api_key="legion_test",
+            httpx_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        )
+        page = await c.company.discover(query="banks in Austin")
+        await c.close()
+        assert page.interpretation is not None
+        assert page.interpretation.conditions[0].fields == ["city"]
 
     def test_next_cursor_is_none_when_the_api_sends_none(self):
         def handler(_request):
