@@ -32,7 +32,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.x"
+          version: "0.14.x"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
@@ -86,7 +86,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.x"
+          version: "0.14.x"
           enable-cache: true
           # Matrix legs share one cache key otherwise and race to
           # save it ("Unable to reserve cache").
