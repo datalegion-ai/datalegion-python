@@ -152,8 +152,9 @@ class TestClientInit:
 # --------------------------------------------------------------------------- Error handling
 
 
+@integration
 class TestErrorHandling:
-    """Tests for error handling."""
+    """A bad key, against the real API: its 401 is what the SDK turns into an error."""
 
     def test_bad_api_key_raises_authentication_error(self):
         """A request with a bad API key raises AuthenticationError."""
@@ -596,7 +597,6 @@ class TestRequestCore:
 
 @requires_api_key
 @integration
-@pytest.mark.flaky(reruns=2, reruns_delay=10)
 class TestPersonSearch:
     """Tests for person search."""
 
@@ -624,7 +624,6 @@ class TestPersonSearch:
 
 @requires_api_key
 @integration
-@pytest.mark.flaky(reruns=2, reruns_delay=10)
 class TestPersonDiscover:
     """Tests for person discover."""
 
@@ -715,7 +714,6 @@ class TestCompanyBulkEnrich:
 
 @requires_api_key
 @integration
-@pytest.mark.flaky(reruns=2, reruns_delay=10)
 class TestSearchByQueryObject:
     """A query object and a cursor against the live API."""
 
@@ -736,7 +734,6 @@ class TestSearchByQueryObject:
 
 @requires_api_key
 @integration
-@pytest.mark.flaky(reruns=2, reruns_delay=10)
 class TestCompanySearch:
     """Tests for company search."""
 
@@ -759,7 +756,6 @@ class TestCompanySearch:
 
 @requires_api_key
 @integration
-@pytest.mark.flaky(reruns=2, reruns_delay=10)
 class TestCompanyDiscover:
     """Tests for company discover."""
 
