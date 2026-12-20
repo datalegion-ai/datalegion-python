@@ -57,9 +57,9 @@ def test_sdist_carries_no_repo_tooling(dist: Path) -> None:
                 "lefthook.yml",
                 "test_ci.py",
                 "test_conventions.py",
-                "_conventions.py",
             )
         )
     ]
     assert leaked == []
     assert any(n.endswith("src/datalegion/_client.py") for n in names)
+    assert any(n.endswith("tests/_conventions.py") for n in names)  # conftest.py's network guard
