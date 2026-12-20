@@ -1193,6 +1193,7 @@ class TestSandbox:
             for op in ("enrich", "enrich/bulk", "search", "search/count", "discover")
         )
 
+    @integration
     @requires_api_key
     def test_live_sandbox_returns_sample_records(self):
         with DataLegion(api_key=API_KEY, sandbox=True) as c:
