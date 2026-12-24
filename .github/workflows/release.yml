@@ -23,8 +23,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # main only takes pull requests, so the release PR bumps
-      # the version and the tag must match it.
+      # The release PR bumps the version, and a tag pushed by hand must match it
       - name: Check the tag matches pyproject.toml
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
@@ -136,4 +135,10 @@ jobs:
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        # The release PR's merge left a draft with the changelog; a tag pushed by hand has none
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --verify-tag
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
