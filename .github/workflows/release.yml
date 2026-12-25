@@ -144,7 +144,7 @@ jobs:
         # --target main: GitHub refuses to publish a draft whose commit has other workflow files than main's. The tag stays put.
         run: |
           if FOUND=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" 2>&1); then
-            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --verify-tag --target main
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --tag "$GITHUB_REF_NAME" --verify-tag --target main
           elif [ "$FOUND" != "release not found" ]; then
             echo "::error::Could not look up the release: $FOUND"
             exit 1
