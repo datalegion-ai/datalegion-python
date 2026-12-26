@@ -40,31 +40,23 @@ client = DataLegion()
 
 Look up a person by email, phone, social URL, name, or other identifiers. Returns a `PersonResponse` with full type hints and dot access.
 
-The people in these examples are made up, so a live lookup will usually find nobody, and a miss costs nothing. Start in the [sandbox](#sandbox), which answers any address with a sample record and uses no credits:
+The examples look up Jane Legion, our made-up test person, and `example.datalegion.ai`, our made-up test company. Both are free on every plan, so the calls work with your own key. The [sandbox](#sandbox) answers any address with a sample record.
 
 ```python
-sandbox = DataLegion(api_key="legion_...", sandbox=True)
-person = sandbox.person.enrich(email="john@example.com")
-print(person.full_name)  # a sample record
-```
-
-Then look up someone you know:
-
-```python
-person = client.person.enrich(email="john@example.com")
+person = client.person.enrich(email="jane.legion@datalegion.ai")
 print(person.full_name)
 print(person.job_title)
 print(person.company_name)
 
 # Enrich by name + company
 person = client.person.enrich(
-    first_name="John",
-    last_name="Doe",
-    company="Google",
+    first_name="Jane",
+    last_name="Legion",
+    company="Data Legion",
 )
 
 # Enrich by LinkedIn URL
-person = client.person.enrich(social_url="https://linkedin.com/in/johndoe")
+person = client.person.enrich(social_url="https://www.linkedin.com/in/jane-legion-linkedin-test")
 
 # Enrich a US healthcare provider by NPI (your plan must include NPI)
 person = client.person.enrich(npi="1234567893")
@@ -169,7 +161,7 @@ Look up a company by domain, name, LinkedIn ID, or ticker symbol. Returns a `Com
 
 ```python
 # By domain
-company = client.company.enrich(domain="google.com")
+company = client.company.enrich(domain="example.datalegion.ai")
 print(company.name.cleaned)
 print(company.industry, company.size)
 print(company.legion_employee_count)  # a Premium field: None on a plan without it
@@ -298,10 +290,10 @@ from datalegion import AsyncDataLegion
 async def main():
     client = AsyncDataLegion(api_key="legion_...")
 
-    person = await client.person.enrich(email="john@example.com")
+    person = await client.person.enrich(email="jane.legion@datalegion.ai")
     print(person.full_name)
 
-    company = await client.company.enrich(domain="google.com")
+    company = await client.company.enrich(domain="example.datalegion.ai")
     print(company.name.cleaned)
 
     await client.close()
@@ -313,7 +305,7 @@ Or use as a context manager:
 
 ```python
 async with AsyncDataLegion(api_key="legion_...") as client:
-    person = await client.person.enrich(email="john@example.com")
+    person = await client.person.enrich(email="jane.legion@datalegion.ai")
 ```
 
 ## Response Types
@@ -329,7 +321,7 @@ from datalegion import PersonResponse, CompanyResponse, PersonMatchesResponse
 After each request, these attributes are updated on the client:
 
 ```python
-person = client.person.enrich(email="john@example.com")
+person = client.person.enrich(email="jane.legion@datalegion.ai")
 print(client.request_id)             # unique request ID
 print(client.credits_used)           # credits consumed
 print(client.credits_remaining)      # credits remaining
@@ -365,7 +357,7 @@ from datalegion import (
 client = DataLegion(api_key="legion_...")
 
 try:
-    person = client.person.enrich(email="john@example.com")
+    person = client.person.enrich(email="jane.legion@datalegion.ai")
 except NotFoundError:
     print("No match (no credits used)")
 except AuthenticationError as e:

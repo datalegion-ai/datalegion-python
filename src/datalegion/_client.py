@@ -1310,7 +1310,7 @@ class DataLegion:
         from datalegion import DataLegion
 
         client = DataLegion(api_key="legion_...")
-        person = client.person.enrich(email="john@example.com")
+        person = client.person.enrich(email="jane.legion@datalegion.ai")
         print(person.full_name)
 
     Args:
@@ -1494,7 +1494,7 @@ class AsyncDataLegion:
         from datalegion import AsyncDataLegion
 
         client = AsyncDataLegion(api_key="legion_...")
-        person = await client.person.enrich(email="john@example.com")
+        person = await client.person.enrich(email="jane.legion@datalegion.ai")
         print(person.full_name)
 
     Args:
