@@ -40,7 +40,7 @@ client = DataLegion()
 
 Look up a person by email, phone, social URL, name, or other identifiers. Returns a `PersonResponse` with full type hints and dot access.
 
-The examples look up Jane Legion, our made-up test person, and `example.datalegion.ai`, our made-up test company. Both are free on every plan, so the calls work with your own key. The [sandbox](#sandbox) answers any address with a sample record.
+The examples look up Jane Legion, our made-up test person, and `datalegion.ai`, our own company. Enriching either is free on every plan, so the calls work with your own key. The [sandbox](#sandbox) answers any address with a sample record.
 
 ```python
 person = client.person.enrich(email="jane.legion@datalegion.ai")
@@ -161,7 +161,7 @@ Look up a company by domain, name, LinkedIn ID, or ticker symbol. Returns a `Com
 
 ```python
 # By domain
-company = client.company.enrich(domain="example.datalegion.ai")
+company = client.company.enrich(domain="datalegion.ai")
 print(company.name.cleaned)
 print(company.industry, company.size)
 print(company.legion_employee_count)  # a Premium field: None on a plan without it
@@ -293,7 +293,7 @@ async def main():
     person = await client.person.enrich(email="jane.legion@datalegion.ai")
     print(person.full_name)
 
-    company = await client.company.enrich(domain="example.datalegion.ai")
+    company = await client.company.enrich(domain="datalegion.ai")
     print(company.name.cleaned)
 
     await client.close()
